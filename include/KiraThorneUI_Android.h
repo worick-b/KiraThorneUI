@@ -2151,7 +2151,10 @@ private:
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, kAtlasSize, kAtlasSize, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
         glBindTexture(GL_TEXTURE_2D, 0);
 
-        glyphAtlasNvgImg = nvglCreateImageFromHandleGLES3(vg, glyphAtlasTex, kAtlasSize, kAtlasSize, NVG_IMAGE_NODELETE);
+        glyphAtlasNvgImg = nvglCreateImageFromHandleGLES3(
+            vg, glyphAtlasTex, kAtlasSize, kAtlasSize,
+            NVG_IMAGE_NODELETE | NVG_IMAGE_PREMULTIPLIED
+        );
         return (glyphAtlasNvgImg >= 0);
     }
 
@@ -2278,7 +2281,8 @@ private:
                             vg, x - u * scale, drawY - v * scale,
                             static_cast<float>(kAtlasSize) * scale,
                             static_cast<float>(kAtlasSize) * scale,
-                            0.0f, glyphAtlasNvgImg, 1.0f
+                            0.0f, glyphAtlasNvgImg, 1.0f,
+                            static_cast<float>(col.a) / 255.0f
                         );
                         nvgBeginPath(vg);
                         nvgRect(vg, x, drawY, pxSize, pxSize);
