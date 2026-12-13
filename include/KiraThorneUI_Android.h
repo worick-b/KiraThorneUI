@@ -1431,7 +1431,10 @@ public:
         bool touched = RegisterInteractive(x, y, w, h, disabled);
         bool pressed = touched && touchDown && !touchIsDraggingScroll;
         bool clicked = touched && touchReleased && !touchIsDraggingScroll;
-
+		if (clicked) {
+            touchReleased = false;
+        }
+		
         float pressT = Animate(id * 2, pressed ? 1.0f : 0.0f, 22.0f);
 
         Color cNormal = (customBg.a > 0) ? customBg : style.button;
