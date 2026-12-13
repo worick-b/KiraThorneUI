@@ -2281,7 +2281,7 @@ private:
                             vg, x - u * scale, drawY - v * scale,
                             static_cast<float>(kAtlasSize) * scale,
                             static_cast<float>(kAtlasSize) * scale,
-                            0.0f, glyphAtlasNvgImg, 1.0f,
+                            0.0f, glyphAtlasNvgImg,
                             static_cast<float>(col.a) / 255.0f
                         );
                         nvgBeginPath(vg);
