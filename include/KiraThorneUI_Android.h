@@ -2046,7 +2046,9 @@ public:
         int drawerH = std::max(S(120), botY - topY);
 
         sideMenuBlocking = isOpen;
-        if (isOpen && touchReleased && !touchIsDraggingScroll && !touchEndedAfterDrag &&
+        if (isOpen && slideT > 0.25f && touchReleased &&
+            !touchIsDraggingScroll && !touchEndedAfterDrag &&
+            touchStartPos.x >= 0 && touchStartPos.x < dx &&
             touchPos.x >= 0 && touchPos.x < dx) {
             isOpen = false;
             openComboId = 0;
