@@ -2042,6 +2042,9 @@ public:
         if (slideT > 0.01f && slideT < 0.99f) {
             sideMenuSliding = true;
         }
+        if (!isOpen && slideT <= 0.01f) {
+            return false;
+        }
 
         savedModalState = { regionLeft, regionRight, cursorX, cursorY, modalBlocking };
 
