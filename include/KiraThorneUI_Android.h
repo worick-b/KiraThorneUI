@@ -626,6 +626,11 @@ public:
         return 0;
     }
 
+    [[nodiscard]] bool WantsVsync() const noexcept {
+        return sideMenuSliding || touchIsDraggingScroll ||
+               (activeDragId != 0) || (std::abs(scrollVelocityY) > 12.0f);
+    }
+
     // --- LAYOUT E CONTROLE FLUENTE ---
 
     [[nodiscard]] int GetAvailWidth() const noexcept { return std::max(0, regionRight - cursorX); }
@@ -2034,7 +2039,9 @@ public:
         key.append(id);
         int animId = HashString(key);
         float slideT = Animate(animId, isOpen ? 1.0f : 0.0f, 18.0f);
-        if (!isOpen && slideT <= 0.01f) return false;
+        if (slideT > 0.01f && slideT < 0.99f) {
+            sideMenuSliding = true;
+        }
 
         savedModalState = { regionLeft, regionRight, cursorX, cursorY, modalBlocking };
 
@@ -2384,6 +2391,7 @@ private:
     bool inModalRender = false;
 	bool inSideMenuRender = false;
     bool sideMenuBlocking = false;
+    bool sideMenuSliding = false;
     float currentFontScale = 1.0f;
     float scrollVelocityY = 0.0f;
     int inertiaChildId = 0;
@@ -2626,6 +2634,7 @@ private:
 
         modalBlocking = !activePopupId.empty() || sideMenuBlocking;
         sideMenuBlocking = false;
+		sideMenuSliding = false;
         inModalRender = false;
         inSideMenuRender = false;
         if (animValues.size() > 256) animValues.clear();
