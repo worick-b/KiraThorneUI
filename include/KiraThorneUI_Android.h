@@ -2617,7 +2617,8 @@ private:
         inputRenderedThisFrame = false;
 
         uint64_t now = NowMs();
-        deltaTime = (lastFrameTimeMs == 0) ? 0.016f : std::min(0.06f, (now - lastFrameTimeMs) / 1000.0f);
+        uint64_t elapsedMs = (lastFrameTimeMs == 0) ? 16ULL : (now - lastFrameTimeMs);
+        deltaTime = (elapsedMs > 100ULL) ? 0.016f : std::min(0.06f, elapsedMs / 1000.0f);
         lastFrameTimeMs = now;
         widgetCounter = 0;
         hasActiveAnimations = false;
