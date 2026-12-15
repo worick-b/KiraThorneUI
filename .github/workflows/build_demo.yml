@@ -87,13 +87,6 @@ jobs:
           "$BUILD_TOOLS/zipalign" -f -p 4 "$UNSIGNED_APK" aligned.apk
           "$BUILD_TOOLS/apksigner" sign --ks release.keystore --ks-pass pass:android --key-pass pass:android --out "$SIGNED_APK" aligned.apk
 
-      - name: Upload do artefato Android
-        uses: actions/upload-artifact@v6
-        with:
-          name: kirathorneui-demo-android
-          path: KiraThorneUI_Demo.apk
-          retention-days: 7
-
   build-windows:
     name: Build Windows Demo
     runs-on: windows-latest
@@ -105,14 +98,7 @@ jobs:
       - name: Build Hybrid Direct2D & GDI
         shell: cmd
         run: |
-          windres -Iinclude examples/windows/recurso.rc -O coff -o examples/windows/recurso.res && g++ -Os -pipe -fno-exceptions -fno-math-errno -fno-trapping-math -fno-rtti -ffunction-sections -fdata-sections -Wall -Wextra -Wno-unused-function -Wno-attributes -Wno-cast-function-type -Wno-ignored-qualifiers -s -std=c++17 -Iinclude examples/windows/KiraThorneUI_Demo.cpp examples/windows/recurso.res -o KiraThorneUI_Demo.exe -Wl,--gc-sections -lgdi32 -lmsimg32 -ldwmapi -lshell32 -ladvapi32 -lcomctl32 -mwindows -static
-
-      - name: Upload do artefato Windows
-        uses: actions/upload-artifact@v6
-        with:
-          name: kirathorneui-demo-win64
-          path: KiraThorneUI_Demo.exe
-          retention-days: 7
+          windres -Iinclude examples/windows/resource.rc -O coff -o examples/windows/resource.res && g++ -std=c++20 -Os -pipe -msse4.2 -fno-exceptions -fno-math-errno -fno-trapping-math -fno-rtti -ffunction-sections -fdata-sections -Wall -Wextra -Wno-unused-function -Wno-attributes -Wno-cast-function-type -Wno-ignored-qualifiers -s -DUNICODE -D_UNICODE -Iinclude examples/windows/KiraThorneUI_Demo.cpp examples/windows/resource.res -o KiraThorneUI_Demo.exe -Wl,--gc-sections -mwindows -luser32 -lgdi32 -ldwmapi -lmsimg32 -lshell32 -ladvapi32
 
   publish-release:
     needs: [build-android, build-windows]
@@ -129,13 +115,6 @@ jobs:
 
       - name: Gerar checksum SHA256
         run: sha256sum KiraThorneUI_Demo.apk KiraThorneUI_Demo.exe > sha256sums-demo.txt
-
-      - name: Gerar comprovante de origem (Attestation)
-        uses: actions/attest@v4
-        with:
-          subject-path: |
-            KiraThorneUI_Demo.apk
-            KiraThorneUI_Demo.exe
 
       - name: Publish Release
         uses: softprops/action-gh-release@v3
