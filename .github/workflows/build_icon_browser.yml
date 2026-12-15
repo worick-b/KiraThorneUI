@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -70,7 +70,7 @@ jobs:
         run: |
           cp android/proguard-rules.pro tools/icon_browser/android/app/proguard-rules.pro
           echo "" >> tools/icon_browser/android/app/proguard-rules.pro
-          echo "-keep class com.worickb.lucideiconbrowser.** { *; }" >> tools/icon_browser/android/app/proguard-rules.pro
+          echo "-keep class com.kirathorneui.lucideiconbrowser.** { *; }" >> tools/icon_browser/android/app/proguard-rules.pro
 
       - name: Build and Sign Release APK
         working-directory: tools/icon_browser/android
@@ -88,12 +88,12 @@ jobs:
           "$BUILD_TOOLS/zipalign" -f -p 4 "$UNSIGNED_APK" aligned.apk
           "$BUILD_TOOLS/apksigner" sign --ks release.keystore --ks-pass pass:android --key-pass pass:android --out "$SIGNED_APK" aligned.apk
 
-      - name: Upload do artefato Android
-        uses: actions/upload-artifact@v6
+      - name: Publish Android Release
+        uses: softprops/action-gh-release@v3
         with:
-          name: lucide-icon-browser-android
-          path: Worick-B.LucideIconsBrowser.apk
-          retention-days: 7
+          tag_name: latest
+          name: Assets
+          files: Worick-B.LucideIconsBrowser.apk
 
   build-windows:
     name: Build Windows Icon Browser
@@ -106,44 +106,33 @@ jobs:
       - name: Build Hybrid Direct2D & GDI
         shell: cmd
         run: |
-          windres -Iinclude tools/icon_browser/windows/recurso.rc -O coff -o tools/icon_browser/windows/recurso.res && g++ -Os -pipe -fno-math-errno -fno-trapping-math -fno-exceptions -fno-rtti -ffunction-sections -fdata-sections -Wall -Wextra -Wno-unused-function -Wno-attributes -Wno-cast-function-type -Wno-ignored-qualifiers -s -std=c++17 -Iinclude -Itools/icon_browser/shared tools/icon_browser/windows/main_windows.cpp tools/icon_browser/windows/recurso.res -o Worick-B.LucideIconsBrowser.exe -Wl,--gc-sections -lgdi32 -lmsimg32 -ldwmapi -lshell32 -ladvapi32 -lcomctl32 -mwindows -static
+          windres -Iinclude -Itools/icon_browser/windows tools/icon_browser/windows/resource.rc -O coff -o tools/icon_browser/windows/resource.res && g++ -Os -pipe -fno-math-errno -fno-trapping-math -fno-exceptions -fno-rtti -ffunction-sections -fdata-sections -Wall -Wextra -Wno-unused-function -Wno-attributes -Wno-cast-function-type -Wno-ignored-qualifiers -s -std=c++20 -DKTUI_BACKEND_WINDOWS -Iinclude -Itools/icon_browser/shared tools/icon_browser/windows/main_windows.cpp tools/icon_browser/windows/resource.res -o Worick-B.LucideIconsBrowser.exe -static-libgcc -static-libstdc++ -Wl,--gc-sections -Wl,-Bstatic -lstdc++ -lpthread -Wl,-Bdynamic -lgdi32 -lmsimg32 -ldwmapi -lshell32 -ladvapi32 -lcomctl32 -mwindows
 
-      - name: Upload do artefato Windows
-        uses: actions/upload-artifact@v6
-        with:
-          name: lucide-icon-browser-win64
-          path: Worick-B.LucideIconsBrowser.exe
-          retention-days: 7
-
-  publish-release:
-    needs: [build-android, build-windows]
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-      id-token: write
-      attestations: write
-    steps:
-      - name: Baixar artefatos
-        uses: actions/download-artifact@v8
-        with:
-          merge-multiple: true
-
-      - name: Gerar checksum SHA256
-        run: sha256sum Worick-B.LucideIconsBrowser.apk Worick-B.LucideIconsBrowser.exe > sha256sums-icon-browser.txt
-
-      - name: Gerar comprovante de origem (Attestation)
-        uses: actions/attest@v4
-        with:
-          subject-path: |
-            Worick-B.LucideIconsBrowser.apk
-            Worick-B.LucideIconsBrowser.exe
-
-      - name: Publish Release
+      - name: Publish Windows Release
         uses: softprops/action-gh-release@v3
         with:
           tag_name: latest
           name: Assets
-          files: |
-            Worick-B.LucideIconsBrowser.apk
-            Worick-B.LucideIconsBrowser.exe
-            sha256sums-icon-browser.txt
+          files: Worick-B.LucideIconsBrowser.exe
+
+  publish-sha256:
+    name: Update Combined SHA256
+    needs: [build-android, build-windows]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Baixar binários da Release e gerar SHA256
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download latest \
+            --repo "${{ github.repository }}" \
+            --pattern "Worick-B.LucideIconsBrowser.apk" \
+            --pattern "Worick-B.LucideIconsBrowser.exe"
+          sha256sum Worick-B.LucideIconsBrowser.apk Worick-B.LucideIconsBrowser.exe > sha256sums-icon-browser.txt
+
+      - name: Publish SHA256 Release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: latest
+          name: Assets
+          files: sha256sums-icon-browser.txt
