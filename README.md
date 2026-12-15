@@ -8,15 +8,15 @@
 
 | Feature | What it does |
 | :--- | :--- |
-| **Header-Only C++20** | *`~I've got to break free, I've fallen in love`* — drop `include` folder in, define one backend macro (`KTUI_BACKEND_*`), and compile with zero external dependencies. |
-| **Hybrid Windows Backend** | Dynamically loads **Direct2D + DirectWrite** at runtime with automatic **Win32 GDI** fallback for WinPE, Safe Mode, and legacy drivers (`SwitchBackend()`). |
-| **Android GLES3 + LRU Atlas** | Hardware-accelerated **NanoVG** backend with touch inertia, on-demand VSync (`WantsVsync()`), and a dynamic **2048×2048 LRU glyph atlas** for CJK/emojis. |
+| **Header-Only** | *`~I've got to break free, I've fallen in love`* — drop `include` folder in, define one backend macro (`KTUI_BACKEND_*`), and compile with zero external dependencies. |
+| **Hybrid Windows Backend** | Dynamically loads **Direct2D + DirectWrite** at runtime with automatic **Win32 GDI** fallback for WinPE, Safe Mode, and legacy drivers. |
+| **Android GLES3 + LRU Atlas** | Hardware-accelerated **NanoVG** backend with touch inertia, on-demand VSync, and a dynamic **2048×2048 LRU glyph atlas** for CJK/emojis. |
 | **Frosted Glass & Backdrop** | Smoked-glass panels with specular rim-light borders over an animated ambient backdrop (cached at **15 FPS**, crisp **30+ FPS** UI). |
-| **Responsive & Virtualized** | Cached word-wrap (`WrapTextCached`), adaptive `ButtonRow` / `SameLineWrap`, plus `ClipList` / `EndClipList` for zero-cost scrolling over huge lists. |
-| **3D Gradients & Fluent API** | Vertical mesh gradients, chained modifiers (`ctx.SameLine().Text(...)`), nestable RAII scopes (`Panel`, `Child`, `Modal`, `SideMenu`, `Disabled`, `ID`). |
-| **Zero-Copy HUD Overlays** | Embeds directly into `IDXGISwapChain1` (DX11, Direct2D, Vulkan 64-byte instanced pipelines, or Android OpenGL ES video frames. |
-| **Themes & Persistence** | One-line switching (`SilverFang`, `CyberPurple`, `VelvetRose`, `LightGlass`) with Windows Registry or cross-platform `key=value` file persistence & DWM dark title-bar sync. |
-| **Embedded Lucide Icons** | [`Lucide Icons`](https://github.com/lucide-icons/lucide) font into `Icons.h`, PUA Unicode and zero-dependency GDI `R8` font atlas generation. |
+| **Responsive & Virtualized** | Cached word-wrap, adaptive `ButtonRow` / `SameLineWrap`, plus `ClipList` / `EndClipList` for zero-cost scrolling over huge lists. |
+| **3D Gradients & Fluent API** | Vertical mesh gradients, chained modifiers, nestable RAII scopes (`Panel`, `Child`, `Modal`, `SideMenu`, `Disabled`, `ID`). |
+| **Zero-Copy HUD Overlays** | Embeds directly into (DX11, Direct2D, Vulkan, Android OpenGL ES. |
+| **Themes & Persistence** | One-line switching (`SilverFang`, `CyberPurple`, `VelvetRose`, `LightGlass`) with Windows Registry or cross-platform file persistence & DWM dark title-bar sync. |
+| **[`Lucide`](https://github.com/lucide-icons/lucide) Icons** | PUA Unicode and zero-dependency GDI `R8` font atlas generation. |
 | **Disclaimer** | `A personal project, don't expect a dev master blaster (12" Version)`. |
 
 ## 🖥️ Backends & Architecture
