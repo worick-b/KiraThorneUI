@@ -7,7 +7,7 @@ if(ANDROID)
     add_library(
         LucideIconBrowser
         SHARED
-        android/app/src/main/cpp/main_android.cpp
+        android/app/src/main/cpp/main.cpp
         "${KTUI_ROOT}/third_party/nanovg/nanovg.c"
     )
 
