@@ -105,7 +105,7 @@ jobs:
       - name: Build Hybrid Direct2D & GDI
         shell: cmd
         run: |
-          windres -Iinclude -Iexamples/windows examples/windows/resource.rc -O coff -o examples/windows/resource.res && g++ -Os -pipe -fno-exceptions -fno-math-errno -fno-trapping-math -fno-rtti -ffunction-sections -fdata-sections -Wall -Wextra -Wno-unused-function -Wno-attributes -Wno-cast-function-type -Wno-ignored-qualifiers -s -std=c++20 -DKTUI_BACKEND_WINDOWS -Iinclude examples/windows/KiraThorneUI_Demo.cpp examples/windows/resource.res -o KiraThorneUI_Demo.exe -Wl,--gc-sections -lgdi32 -lmsimg32 -ldwmapi -lshell32 -ladvapi32 -lcomctl32 -mwindows -static
+          windres -Iinclude -Iexamples/windows examples/windows/resource.rc -O coff -o examples/windows/resource.res && g++ -Os -pipe -fno-exceptions -fno-math-errno -fno-trapping-math -fno-rtti -ffunction-sections -fdata-sections -Wall -Wextra -Wno-unused-function -Wno-attributes -Wno-cast-function-type -Wno-ignored-qualifiers -s -std=c++20 -DKTUI_BACKEND_WINDOWS -Iinclude examples/windows/KiraThorneUI_Demo.cpp examples/windows/resource.res -o KiraThorneUI_Demo.exe -Wl,--gc-sections -mwindows -luser32 -lgdi32 -ldwmapi -lmsimg32 -lshell32 -ladvapi32
 
       - name: Publish Windows Release
         uses: softprops/action-gh-release@v3
