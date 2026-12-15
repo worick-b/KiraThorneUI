@@ -1,7 +1,9 @@
 #pragma once
 
-#include "KiraThorneUI_Icons.h"
+#include "headers/icons.h"
+#include "headers/types.hpp"
 
+#include <concepts>
 #include <functional>
 #include <string>
 #include <string_view>
@@ -25,12 +27,12 @@ private:
     void UpdateFilteredIcons();
 
     template <typename UiContext>
-    void RenderIconGrid(UiContext& ui, int gridTopPx, int availHeightPx);
+    void RenderIconGrid(UiContext& ui);
 
     PlatformCallbacks callbacks_{};
     std::string searchQuery_{};
     std::string lastQuery_{"\x01"};
-    std::vector<const KTUI_Icons::IconEntry*> filtered_{};
+    std::vector<const KTIcons::IconEntry*> filtered_{};
     std::vector<std::string> rowLabels_{};
 };
 

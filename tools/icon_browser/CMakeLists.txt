@@ -55,6 +55,14 @@ elseif(WIN32)
         windows/main_windows.cpp
     )
 
+    target_compile_definitions(
+        LucideIconBrowser
+        PRIVATE
+            UNICODE
+            _UNICODE
+            KTUI_BACKEND_WINDOWS
+    )
+
     target_include_directories(
         LucideIconBrowser
         PRIVATE
@@ -62,19 +70,20 @@ elseif(WIN32)
             "${KTUI_ROOT}/tools/icon_browser/shared"
     )
 
-    target_compile_definitions(LucideIconBrowser PRIVATE UNICODE _UNICODE)
-
     if(MINGW)
         target_compile_options(
             LucideIconBrowser
             PRIVATE
-                -Wall -Wextra
-                $<$<CONFIG:Release>:-Os -fno-exceptions -fno-rtti -ffunction-sections -fdata-sections>
+                -Wall -Wextra -Wno-unused-function -Wno-attributes -Wno-cast-function-type -Wno-ignored-qualifiers
+                $<$<CONFIG:Release>:-Os -fno-exceptions -fno-math-errno -fno-trapping-math -fno-rtti -ffunction-sections -fdata-sections>
         )
         target_link_options(
             LucideIconBrowser
             PRIVATE
-                -static -mwindows
+                -static-libgcc
+                -static-libstdc++
+                -mwindows
+                -Wl,-Bstatic -lstdc++ -lpthread -Wl,-Bdynamic
                 $<$<CONFIG:Release>:-Wl,--gc-sections -Wl,--strip-all>
         )
     endif()
@@ -94,7 +103,7 @@ endif()
 set_target_properties(
     ${PROJECT_NAME}
     PROPERTIES
-        CXX_STANDARD 17
+        CXX_STANDARD 20
         CXX_STANDARD_REQUIRED ON
         CXX_EXTENSIONS OFF
         C_VISIBILITY_PRESET hidden
