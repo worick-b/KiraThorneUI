@@ -17,7 +17,7 @@
 | **Zero-Copy HUD Overlays** | Embeds directly into (DX11, Direct2D, Vulkan, Android OpenGL ES. |
 | **Themes & Persistence** | One-line switching (`SilverFang`, `CyberPurple`, `VelvetRose`, `LightGlass`) with Windows Registry or cross-platform file persistence & DWM dark title-bar sync. |
 | **[`Lucide`](https://github.com/lucide-icons/lucide) Icons** | PUA Unicode and zero-dependency GDI `R8` font atlas generation. |
-| **Disclaimer** | `A personal project, don't expect a dev master blaster (12" Version)`. |
+| **It's** | `A personal project, don't expect a dev master blaster (12" Version)`. |
 
 ## 🖥️ Backends & Architecture
 
