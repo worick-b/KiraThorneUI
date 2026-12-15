@@ -10,7 +10,7 @@ add_library(
     "${REPO_ROOT}/third_party/nanovg/nanovg.c"
 )
 
-target_compile_features(kirathorneui_demo PRIVATE cxx_std_17)
+target_compile_features(kirathorneui_demo PRIVATE cxx_std_20)
 set_target_properties(
     kirathorneui_demo
     PROPERTIES
@@ -19,6 +19,12 @@ set_target_properties(
         C_VISIBILITY_PRESET hidden
         CXX_VISIBILITY_PRESET hidden
         VISIBILITY_INLINES_HIDDEN ON
+)
+
+target_compile_definitions(
+    kirathorneui_demo
+    PRIVATE
+        KTUI_BACKEND_ANDROID
 )
 
 target_include_directories(
