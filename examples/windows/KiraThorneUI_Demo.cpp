@@ -1,4 +1,7 @@
-#include "KiraThorneUI.h"
+#ifndef KTUI_BACKEND_WINDOWS
+#define KTUI_BACKEND_WINDOWS
+#endif
+#include "ktui/ktui.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -36,7 +39,7 @@ struct ShowcaseState {
     bool showSpinner = false;
 
     std::vector<TaskItem> tasks{
-        {"Hybrid Direct2D + GDI runtime fallback", "C++17", true},
+        {"Hybrid Direct2D + GDI runtime fallback", "C++20", true},
         {"Cached word-wrap & multiline text box", "Win32", true},
         {"Dynamic 30 FPS UI / 15 FPS backdrop", "Perf", true},
         {"Test release build on GitHub Actions", "CI/CD", false}
@@ -47,14 +50,14 @@ struct ShowcaseState {
     std::string multilineNote =
         "Digite ou cole textos longos aqui! Esta caixa possui quebra automatica de linha (WrapTextCached), "
         "rolagem com a roda do mouse e atalhos Ctrl+C / Ctrl+V.\n\n"
-        "Caminhos longos tambem quebram naturalmente: C:\\Users\\Thunderstruck\\Documents\\Projetos\\KiraThorneUI\\include\\KiraThorneUI.h";
+        "Caminhos longos tambem quebram naturalmente: C:\\Users\\Thunderstruck\\Documents\\Projetos\\KiraThorneUI\\include\\ktui\\ktui.hpp";
 };
 
 ShowcaseState g_demo{};
 KTUI::Context g_ui{};
 
 void OnFileDropDemo(std::string_view filePath) {
-    g_demo.droppedFile.assign(filePath.data(), filePath.size());
+    g_demo.droppedFile.assign(filePath);
     g_ui.Toast("File received via Drag & Drop!", g_ui.style.success);
 }
 
@@ -86,7 +89,7 @@ void RenderControlsTab(KTUI::Context& ctx) {
             ctx.SliderInt(g_demo.targetFps, 15, 144, -1, 22, " FPS");
 
             const int pct = static_cast<int>(std::round(g_demo.opacity * 100.0f));
-            ctx.SliderFloat(g_demo.opacity, 0.10f, 1.0f, -1, 22, "Glass Opacity: " + std::to_string(pct) + "%");
+            ctx.SliderFloat(g_demo.opacity, 0.10f, 1.0f, -1, 22, KTUI::FmtInt("Glass Opacity: ", pct, "%"));
         }
 
         ctx.ProgressBar(g_demo.opacity, -1, 16, KTUI::Color(0, 0, 0, 0), "Synchronized Progress Bar");
@@ -130,9 +133,9 @@ void RenderListsTab(KTUI::Context& ctx) {
 
             for (int i = 0; i < taskCount; ++i) {
                 auto scopeId = ctx.ID(i);
-                TaskItem& item = *(g_demo.tasks.begin() + i);
+                TaskItem& item = g_demo.tasks[static_cast<size_t>(i)];
 
-                std::string statusTag = item.done ? "(Done)" : ("(" + item.tag + ")");
+                std::string statusTag = item.done ? "(Done)" : KTUI::JoinStr("(", item.tag, ")");
                 if (ctx.SelectableRow(item.title, statusTag, g_demo.selectedTask == i, 36)) {
                     g_demo.selectedTask = i;
                 }
@@ -190,11 +193,11 @@ void RenderShowcase(KTUI::Context& ctx) {
     ctx.SameLine();
     if (ctx.Combo("theme_selector", g_demo.themeIndex, g_demo.themeNames, 195)) {
         ctx.ApplyTheme(static_cast<KTUI::Theme>(g_demo.themeIndex));
-        const auto& themeName = *(g_demo.themeNames.begin() + g_demo.themeIndex);
-        ctx.Toast("Theme switched: " + themeName);
+        const auto& themeName = g_demo.themeNames[static_cast<size_t>(g_demo.themeIndex)];
+        ctx.Toast(KTUI::JoinStr("Theme switched: ", themeName));
     }
     ctx.SameLineWrap(185);
-    ctx.Badge(isD2D ? "C++17 • Direct2D Active" : "C++17 • GDI Fallback",
+    ctx.Badge(isD2D ? "C++20 • Direct2D Active" : "C++20 • GDI Fallback",
               isD2D ? ctx.style.success : ctx.style.warning);
 
     ctx.Spacing();
@@ -228,7 +231,7 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int) {
     g_ui.EnableThemePersistence(L"KTUIShowcaseHybrid");
 
     HICON hAppIcon = LoadIconW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(1));
-    if (!g_ui.Create("KTUI - Hybrid Direct2D + GDI Showcase (C++17)", 640, 580, hAppIcon)) {
+    if (!g_ui.Create("KTUI - Hybrid Direct2D + GDI Showcase (C++20)", 640, 580, hAppIcon)) {
         return 1;
     }
 
