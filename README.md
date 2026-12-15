@@ -119,7 +119,7 @@ const auto& batches   = ui.GetScissorBatches();
 - [x] Fluent API, cached word-wrap, responsive layouts, RAII scopes & 30+ core widgets
 - [x] Zero-copy DXGI SwapChain & D2D HUD overlay mode
 - [x] Android backend (OpenGL ES 3.0 + NanoVG) with 2048×2048 LRU glyph atlas & touch inertia
-- [x] Vulkan instanced HUD overlay backend (`backend_vulkan_instanced.hpp`) & GDI R8 atlas builder
+- [x] Vulkan instanced HUD overlay backend & GDI R8 atlas builder
 - [x] Unified themes with Windows Registry & `key=value` file persistence + DWM title-bar sync
 - [x] `Lucide Icons` TTF-to-C++20 header & searchable icon browser
 - [ ] Screenshot gallery & theme showcase
