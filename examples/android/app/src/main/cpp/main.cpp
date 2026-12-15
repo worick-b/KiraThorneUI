@@ -7,8 +7,8 @@
 #ifndef KTUI_BACKEND_ANDROID
 #define KTUI_BACKEND_ANDROID
 #endif
-#include "ktui.hpp"
-#include "KiraThorneUI_Icons.h"
+#include "headers/ktui.hpp"
+#include "headers/icons.h"
 
 #include <algorithm>
 #include <cmath>
