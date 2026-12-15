@@ -2,17 +2,16 @@
 #include <GLES3/gl3.h>
 #include "nanovg.h"
 #define NANOVG_GLES3_IMPLEMENTATION
+#include "nanovg_gl.h"
 
-#ifndef KTUI_BACKEND_ANDROID
 #define KTUI_BACKEND_ANDROID
-#endif
 #include "headers/ktui.hpp"
 #include "headers/icons.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstddef>
-#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -40,12 +39,15 @@ struct DemoState {
 
     int currentTab = 0;
     int themeIndex = 0;
-    std::vector<std::string> themeNames{
-        "Silver Fang (Default)",
+    bool sideMenuOpen = false;
+    bool virtualStressMode = false;
+
+    std::array<std::string, 4> themeNames{{
+        "Silver Fang",
         "Cyber Purple",
         "Velvet Rose",
         "Light Glass"
-    };
+    }};
 
     std::string username = "Thunderstruck";
     std::string password = "123456";
@@ -57,17 +59,17 @@ struct DemoState {
     bool showSpinner = false;
 
     std::vector<TaskItem> tasks{
-        {"Frosted glass & 15 FPS cached backdrop", "GLES3", true},
-        {"Load embedded TTF vector icon font", "Icons", true},
-        {"Cached word-wrap & multiline text box", "Android", true},
-        {"Publish automated APK workflow", "CI/CD", false}
+        {"SideMenu drawer & CollapsingHeader", "New", true},
+        {"O(1) ListClipper virtualization", "Perf", true},
+        {"LRU 2048x2048 Glyph Atlas + Lucide TTF", "GLES3", true},
+        {"Publish automated APK & EXE release", "CI/CD", false}
     };
     int selectedTask = 0;
     std::string newTaskName{};
     std::string noteText =
-        "KiraThorneUI Android!\n"
-        "Toque aqui para editar textos longos com quebra automatica de linha (WrapTextCached) e barra de rolagem.\n\n"
-        "Caminhos longos tambem quebram naturalmente: /storage/emulated/0/Download/KiraThorneUI/include/ktui/backend_android_nvg.hpp";
+        "KiraThorneUI C++20 Android!\n"
+        "Experimente abrir o SideMenu no topo direito, expandir os CollapsingHeaders ou testar a lista virtualizada com ClipList.\n\n"
+        "Caminhos longos tambem quebram naturalmente: /storage/emulated/0/Download/KiraThorneUI/include/headers/ktui.hpp";
 };
 
 DemoState g_demo{};
@@ -76,7 +78,7 @@ DemoState g_demo{};
     return KTUI::JoinStr(iconUtf8, "  ", text);
 }
 
-void ClearPendingJniException(JNIEnv* env) {
+void ClearPendingJniException(JNIEnv* env) noexcept {
     if (env && env->ExceptionCheck()) {
         env->ExceptionClear();
     }
@@ -109,33 +111,23 @@ void WithJNIEnv(Fn&& fn) {
     }
 }
 
-struct RequestRedrawCall {
-    void operator()(JNIEnv* env) const {
-        env->CallVoidMethod(g_demo.activityObj, g_demo.midRequestRender);
-    }
-};
-
-struct ShowKeyboardCall {
-    bool show = false;
-    void operator()(JNIEnv* env) const {
-        env->CallVoidMethod(g_demo.activityObj, g_demo.midShowKeyboard, static_cast<jboolean>(show));
-    }
-};
-
 void OnRequestRedrawJNI() {
     if (g_demo.midRequestRender) {
-        WithJNIEnv(RequestRedrawCall{});
+        WithJNIEnv([](JNIEnv* env) {
+            env->CallVoidMethod(g_demo.activityObj, g_demo.midRequestRender);
+        });
     }
 }
 
 void OnShowKeyboardJNI(bool show) {
     if (g_demo.midShowKeyboard) {
-        WithJNIEnv(ShowKeyboardCall{show});
+        WithJNIEnv([show](JNIEnv* env) {
+            env->CallVoidMethod(g_demo.activityObj, g_demo.midShowKeyboard, static_cast<jboolean>(show));
+        });
     }
 }
 
 void ReleaseNativeResources(JNIEnv* env) {
-    g_demo.ui.Shutdown();
     if (g_demo.vg) {
         nvgDeleteGLES3(g_demo.vg);
         g_demo.vg = nullptr;
@@ -146,6 +138,26 @@ void ReleaseNativeResources(JNIEnv* env) {
     }
     g_demo.midRequestRender = nullptr;
     g_demo.midShowKeyboard = nullptr;
+}
+
+void DrawHamburgerIconNVG(NVGcontext* vg, int x, int y, int w, int h) {
+    if (!vg) return;
+    const float cx = x + w * 0.5f;
+    const float cy = y + h * 0.5f;
+    const float hw = w * 0.24f;
+    const float dy = h * 0.16f;
+
+    nvgBeginPath(vg);
+    nvgMoveTo(vg, cx - hw, cy - dy);
+    nvgLineTo(vg, cx + hw, cy - dy);
+    nvgMoveTo(vg, cx - hw, cy);
+    nvgLineTo(vg, cx + hw, cy);
+    nvgMoveTo(vg, cx - hw, cy + dy);
+    nvgLineTo(vg, cx + hw, cy + dy);
+    nvgStrokeColor(vg, nvgRGBA(246, 243, 244, 255));
+    nvgStrokeWidth(vg, 2.2f);
+    nvgLineCap(vg, NVG_ROUND);
+    nvgStroke(vg);
 }
 
 void RenderControlsTab() {
@@ -159,10 +171,12 @@ void RenderControlsTab() {
         g_demo.ui.ToggleSwitch("AMediaCodec Hardware Accel (GPU)", g_demo.gpuAccel);
         g_demo.ui.Checkbox("Auto-save session state", g_demo.autoSave);
         g_demo.ui.Spacing(4);
-        g_demo.ui.SegmentedControl(g_demo.qualityMode, {"Low", "Medium", "High"});
 
-        g_demo.ui.SeparatorText("Fine Tuning");
-        {
+        const std::array<std::string, 3> qualityOptions{{ "Low", "Medium", "High" }};
+        g_demo.ui.SegmentedControl(g_demo.qualityMode, qualityOptions);
+
+        g_demo.ui.Spacing(4);
+        if (g_demo.ui.CollapsingHeader("Fine Tuning & Performance", true)) {
             auto dis = g_demo.ui.Disabled(!g_demo.gpuAccel);
             g_demo.ui.SliderInt(g_demo.targetFps, 24, 120, -1, 28, " FPS");
             const int pct = static_cast<int>(std::round(g_demo.opacity * 100.0f));
@@ -171,12 +185,13 @@ void RenderControlsTab() {
         g_demo.ui.ProgressBar(g_demo.opacity, -1, 18, KTUI::Color(0, 0, 0, 0), "Synchronized Progress");
     }
 
-    if (auto p2 = g_demo.ui.Panel("Vector Icons (KTUI_Icons.h) & Feedback")) {
-        const int act = g_demo.ui.ButtonRow({
-            IconLabel(KTUI_Icons::Play, "Play"),
-            IconLabel(KTUI_Icons::Save, "Save"),
+    if (auto p2 = g_demo.ui.Panel("Vector Icons (icons.h) & Feedback")) {
+        const std::array<std::string, 3> actionButtons{{
+            IconLabel(KTIcons::Play, "Play"),
+            IconLabel(KTIcons::Save, "Save"),
             "Spinner"
-        }, 38);
+        }};
+        const int act = g_demo.ui.ButtonRow(actionButtons, 38);
         if (act == 0) g_demo.ui.Toast("Playback started!", g_demo.ui.style.success);
         else if (act == 1) g_demo.ui.Toast("Settings saved!", g_demo.ui.style.warning);
         else if (act == 2) g_demo.showSpinner = !g_demo.showSpinner;
@@ -191,22 +206,22 @@ void RenderControlsTab() {
 void RenderListsAndNotesTab() {
     if (auto p = g_demo.ui.Panel("Dynamic Task List")) {
         g_demo.ui.InputText("inp_new_task", g_demo.newTaskName, "New task description...");
-        if (g_demo.ui.Button(IconLabel(KTUI_Icons::PlusSquare, "Add Task"), -1, 38) && !g_demo.newTaskName.empty()) {
+        if (g_demo.ui.Button(IconLabel(KTIcons::PlusSquare, "Add Task"), -1, 38) && !g_demo.newTaskName.empty()) {
             g_demo.tasks.push_back({g_demo.newTaskName, "New", false});
             g_demo.newTaskName.clear();
             g_demo.ui.Toast("Task added!", g_demo.ui.style.success);
         }
 
         g_demo.ui.SeparatorText("Scrollable Child Container");
-        if (auto child = g_demo.ui.Child("task_list", -1, 220, true)) {
+        if (auto child = g_demo.ui.Child("task_list", -1, 210, true)) {
             int indexToDelete = -1;
             const int taskCount = static_cast<int>(g_demo.tasks.size());
 
             for (int i = 0; i < taskCount; ++i) {
                 auto scopeId = g_demo.ui.ID(i);
-                TaskItem& item = g_demo.tasks[static_cast<size_t>(i)];
+                TaskItem& item = g_demo.tasks.at(static_cast<size_t>(i));
 
-                std::string statusTag = item.done ? "(Done)" : KTUI::JoinStr("(", item.tag, ")");
+                const std::string statusTag = item.done ? "(Done)" : KTUI::JoinStr("(", item.tag, ")");
                 if (g_demo.ui.SelectableRow(item.title, statusTag, g_demo.selectedTask == i, 44)) {
                     g_demo.selectedTask = i;
                 }
@@ -214,16 +229,16 @@ void RenderListsAndNotesTab() {
                 g_demo.ui.Checkbox("Completed##chk", item.done);
                 g_demo.ui.SameLineRight(105);
 
-                if (g_demo.ui.Button(IconLabel(KTUI_Icons::Trash2, "Remove##del"), 105, 30,
-                                KTUI::Color(175, 35, 55, 230),
-                                KTUI::Color(215, 45, 70, 250))) {
+                if (g_demo.ui.Button(IconLabel(KTIcons::Trash2, "Remove##del"), 105, 30,
+                                     KTUI::Color(175, 35, 55, 230),
+                                     KTUI::Color(215, 45, 70, 250))) {
                     indexToDelete = i;
                 }
                 g_demo.ui.Separator();
             }
 
             if (indexToDelete >= 0) {
-                g_demo.tasks.erase(g_demo.tasks.begin() + indexToDelete);
+                g_demo.tasks.erase(std::next(g_demo.tasks.begin(), static_cast<ptrdiff_t>(indexToDelete)));
                 if (g_demo.selectedTask >= static_cast<int>(g_demo.tasks.size())) {
                     g_demo.selectedTask = std::max(0, static_cast<int>(g_demo.tasks.size()) - 1);
                 }
@@ -232,11 +247,30 @@ void RenderListsAndNotesTab() {
         }
     }
 
+    if (auto pClip = g_demo.ui.Panel("Virtualized List (O(1) ListClipper)")) {
+        g_demo.ui.ToggleSwitch("500-Item Virtual Stress Test", g_demo.virtualStressMode);
+        if (g_demo.virtualStressMode) {
+            constexpr int kTotalVirtual = 500;
+            if (auto vChild = g_demo.ui.Child("virtual_list", -1, 160, true)) {
+                const auto clip = g_demo.ui.ClipList(kTotalVirtual, 42);
+                for (int i = clip.first; i < clip.last; ++i) {
+                    auto idScope = g_demo.ui.ID(i);
+                    const std::string rowTitle = KTUI::FmtInt("Virtual Node #", i + 1);
+                    const std::string rowTag   = KTUI::FmtInt("Slot ", i % 16);
+                    if (g_demo.ui.SelectableRow(rowTitle, rowTag, false, 42)) {
+                        g_demo.ui.Toast(KTUI::FmtInt("Tapped item #", i + 1));
+                    }
+                }
+                g_demo.ui.EndClipList(kTotalVirtual, clip.last, 42);
+            }
+        }
+    }
+
     if (auto pNotes = g_demo.ui.Panel("Multiline Text Editor (Auto Word-Wrap)")) {
         g_demo.ui.InputTextMultiline("editor_notes", g_demo.noteText, -1, 140);
         g_demo.ui.Spacing(4);
-        if (g_demo.ui.Button(IconLabel(KTUI_Icons::SquareLetterX, "Clear Notes"), -1, 36,
-                        g_demo.ui.style.secondaryBtn, g_demo.ui.style.secondaryBtnHover)) {
+        if (g_demo.ui.Button(IconLabel(KTIcons::SquareLetterX, "Clear Notes"), -1, 36,
+                             g_demo.ui.style.secondaryBtn, g_demo.ui.style.secondaryBtnHover)) {
             g_demo.noteText.clear();
             g_demo.ui.Toast("Notes cleared!");
         }
@@ -247,14 +281,14 @@ void RenderAboutTab() {
     if (auto p = g_demo.ui.Panel("KiraThorneUI Android")) {
         g_demo.ui.KeyValue("Backend", "OpenGL ES 3.0 + NanoVG");
         g_demo.ui.KeyValue("Render Mode", "RENDERMODE_WHEN_DIRTY (0% Idle CPU)");
-        g_demo.ui.KeyValue("C++ Standard", "Modern C++20 (Zero-Alloc Command Arena)");
+        g_demo.ui.KeyValue("C++ Standard", "Modern C++20 (Zero C-Arrays)");
 
         g_demo.ui.Spacing(4);
-        g_demo.ui.TextWrapped("Biblioteca C++20 modular header-only com quebra automatica em cache (WrapTextCached), "
-                         "controles responsivos ao toque e renderizacao OpenGL ES 3.0 + NanoVG.",
-                         g_demo.ui.style.textDim);
+        g_demo.ui.TextWrapped("Biblioteca C++20 header-only com quebra automatica em cache (WrapTextCached), "
+                              "SideMenu animado, CollapsingHeader, ClipList O(1) e OpenGL ES 3.0 + NanoVG.",
+                              g_demo.ui.style.textDim);
         g_demo.ui.Spacing(6);
-        g_demo.ui.Badge("Header-Only • C++20 • Touch Ready", g_demo.ui.style.success);
+        g_demo.ui.Badge("C++20 • Touch & SideMenu Ready", g_demo.ui.style.success);
         g_demo.ui.Spacing(8);
 
         if (g_demo.ui.Button("Open Modal Dialog", -1, 40)) {
@@ -268,27 +302,49 @@ void RenderDemoUI() {
 
     g_demo.ui.AlignText().Text("Theme:", true);
     g_demo.ui.SameLine();
-    if (g_demo.ui.Combo("theme_selector", g_demo.themeIndex, g_demo.themeNames, 175)) {
+    if (g_demo.ui.Combo("theme_selector", g_demo.themeIndex, g_demo.themeNames, 165)) {
         g_demo.ui.ApplyTheme(static_cast<KTUI::Theme>(g_demo.themeIndex));
-        const auto& themeName = g_demo.themeNames[static_cast<size_t>(g_demo.themeIndex)];
+        const auto& themeName = g_demo.themeNames.at(static_cast<size_t>(g_demo.themeIndex));
         g_demo.ui.Toast(KTUI::JoinStr("Theme: ", themeName));
     }
 
-    const bool isLandscape = g_demo.ui.GetClientWidth() > g_demo.ui.GetClientHeight();
-    if (isLandscape) {
-        g_demo.ui.SameLineRight(125);
-    } else {
-        g_demo.ui.SameLineWrap(125);
+    g_demo.ui.SameLineRight(44);
+    if (g_demo.ui.IconButton(44, 38, DrawHamburgerIconNVG)) {
+        g_demo.sideMenuOpen = !g_demo.sideMenuOpen;
     }
-    g_demo.ui.Badge("C++20 • GLES3", g_demo.ui.style.accent);
 
-    g_demo.ui.Spacing(isLandscape ? 12 : 6);
-    g_demo.ui.TabBar(g_demo.currentTab, {"Controls", "Lists & Notes", "About & Modal"});
+    g_demo.ui.Spacing(6);
+    const std::array<std::string, 3> tabLabels{{ "Controls", "Lists & Notes", "About & Modal" }};
+    g_demo.ui.TabBar(g_demo.currentTab, tabLabels);
     g_demo.ui.Spacing(8);
 
     if (g_demo.currentTab == 0) RenderControlsTab();
     else if (g_demo.currentTab == 1) RenderListsAndNotesTab();
     else if (g_demo.currentTab == 2) RenderAboutTab();
+
+    if (auto drawer = g_demo.ui.SideMenu("main_drawer", g_demo.sideMenuOpen, 275)) {
+        g_demo.ui.TextTitle("Quick Drawer");
+        g_demo.ui.TextSmall("Tap outside or press Back to dismiss");
+        g_demo.ui.Separator();
+
+        g_demo.ui.Text("Quick Theme Cycle:", true);
+        if (g_demo.ui.ThemeSwitcherButton(-1, 38)) {
+            g_demo.ui.Toast(KTUI::JoinStr("Theme: ", g_demo.ui.GetCurrentThemeName()));
+        }
+
+        g_demo.ui.Spacing(6);
+        g_demo.ui.ToggleSwitch("Animated Glass Orbs", g_demo.ui.style.enableBackdropAnim);
+        g_demo.ui.Separator();
+
+        g_demo.ui.KeyValue("Active Tab", tabLabels.at(static_cast<size_t>(g_demo.currentTab)));
+        g_demo.ui.KeyValue("Next Frame Delay", KTUI::FmtInt("", g_demo.ui.GetNextFrameDelayMs(), " ms"));
+        g_demo.ui.Spacing(10);
+
+        if (g_demo.ui.Button("Close Drawer", -1, 38,
+                             g_demo.ui.style.secondaryBtn, g_demo.ui.style.secondaryBtnHover)) {
+            g_demo.sideMenuOpen = false;
+        }
+    }
 
     if (auto m = g_demo.ui.Modal("confirm_modal", 330, 175)) {
         g_demo.ui.Text("Confirm Action", true);
@@ -296,7 +352,8 @@ void RenderDemoUI() {
         g_demo.ui.TextWrapped("This modal blocks touch events behind it.", g_demo.ui.style.textDim);
         g_demo.ui.Spacing(8);
 
-        const int mAct = g_demo.ui.ButtonRow({"Confirm", "Cancel"}, 38);
+        const std::array<std::string, 2> modalButtons{{ "Confirm", "Cancel" }};
+        const int mAct = g_demo.ui.ButtonRow(modalButtons, 38);
         if (mAct == 0) {
             g_demo.ui.Toast("Confirmed!", g_demo.ui.style.success);
             g_demo.ui.CloseCurrentPopup();
@@ -327,7 +384,7 @@ Java_com_kirathorneui_demo_MainActivity_nativeInit(JNIEnv* env, jobject thiz, jf
 
     g_demo.vg = nvgCreateGLES3(NVG_ANTIALIAS | NVG_STENCIL_STROKES);
     g_demo.ui.InitGLES3(g_demo.vg, density);
-    g_demo.ui.LoadIconFontFromMemory(std::span<const uint8_t>(KTUI::kIconFontTTF));
+    g_demo.ui.LoadIconFontFromMemory(KTUI::kIconFontTTF);
     g_demo.ui.ApplyTheme(KTUI::Theme::SilverFang);
 
     g_demo.ui.onRequestRedraw = OnRequestRedrawJNI;
@@ -381,11 +438,6 @@ Java_com_kirathorneui_demo_MainActivity_nativeKeySpecial(JNIEnv*, jobject, jint 
         case SpecialKey::Enter:     g_demo.ui.OnKeyEnter();     break;
         default: break;
     }
-}
-
-JNIEXPORT void JNICALL
-Java_com_kirathorneui_demo_MainActivity_nativeBackPressed(JNIEnv*, jobject) {
-    g_demo.ui.OnBackPressed();
 }
 
 } // extern "C"

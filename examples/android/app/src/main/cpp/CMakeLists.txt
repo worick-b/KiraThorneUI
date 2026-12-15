@@ -21,12 +21,6 @@ set_target_properties(
         VISIBILITY_INLINES_HIDDEN ON
 )
 
-target_compile_definitions(
-    kirathorneui_demo
-    PRIVATE
-        KTUI_BACKEND_ANDROID
-)
-
 target_include_directories(
     kirathorneui_demo
     PRIVATE

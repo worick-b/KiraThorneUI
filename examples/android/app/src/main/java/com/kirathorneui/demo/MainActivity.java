@@ -42,7 +42,6 @@ public class MainActivity extends Activity {
     public native void nativeTouch(int action, int x, int y);
     public native void nativeTextCommit(String text);
     public native void nativeKeySpecial(int code);
-    public native void nativeBackPressed();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -102,15 +101,6 @@ public class MainActivity extends Activity {
             glView.queueEvent(this::nativeDestroy);
         }
         super.onDestroy();
-    }
-
-    @Override
-    @SuppressWarnings("deprecation")
-    public void onBackPressed() {
-        if (glView != null) {
-            glView.queueEvent(this::nativeBackPressed);
-            glView.requestRender();
-        }
     }
 
     public void requestRenderFromNative() {
