@@ -3,12 +3,17 @@
 #include "nanovg.h"
 #define NANOVG_GLES3_IMPLEMENTATION
 #include "nanovg_gl.h"
-#include "KiraThorneUI_Android.h"
+
+#ifndef KTUI_BACKEND_ANDROID
+#define KTUI_BACKEND_ANDROID
+#endif
+#include "ktui/ktui.hpp"
 #include "KiraThorneUI_Icons.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -39,7 +44,7 @@ struct DemoState {
     std::vector<std::string> themeNames{
         "Silver Fang (Default)",
         "Cyber Purple",
-        "Rose Gold",
+        "Velvet Rose",
         "Light Glass"
     };
 
@@ -63,18 +68,13 @@ struct DemoState {
     std::string noteText =
         "KiraThorneUI Android!\n"
         "Toque aqui para editar textos longos com quebra automatica de linha (WrapTextCached) e barra de rolagem.\n\n"
-        "Caminhos longos tambem quebram naturalmente: /storage/emulated/0/Download/KiraThorneUI/include/KiraThorneUI_Android.h";
+        "Caminhos longos tambem quebram naturalmente: /storage/emulated/0/Download/KiraThorneUI/include/ktui/backend_android_nvg.hpp";
 };
 
 DemoState g_demo{};
 
 [[nodiscard]] std::string IconLabel(std::string_view iconUtf8, std::string_view text) {
-    std::string out;
-    out.reserve(iconUtf8.size() + 2 + text.size());
-    out.append(iconUtf8);
-    out.append("  ");
-    out.append(text);
-    return out;
+    return KTUI::JoinStr(iconUtf8, "  ", text);
 }
 
 void ClearPendingJniException(JNIEnv* env) {
@@ -136,6 +136,7 @@ void OnShowKeyboardJNI(bool show) {
 }
 
 void ReleaseNativeResources(JNIEnv* env) {
+    g_demo.ui.Shutdown();
     if (g_demo.vg) {
         nvgDeleteGLES3(g_demo.vg);
         g_demo.vg = nullptr;
@@ -166,7 +167,7 @@ void RenderControlsTab() {
             auto dis = g_demo.ui.Disabled(!g_demo.gpuAccel);
             g_demo.ui.SliderInt(g_demo.targetFps, 24, 120, -1, 28, " FPS");
             const int pct = static_cast<int>(std::round(g_demo.opacity * 100.0f));
-            g_demo.ui.SliderFloat(g_demo.opacity, 0.10f, 1.0f, -1, 28, "Glass Opacity: " + std::to_string(pct) + "%");
+            g_demo.ui.SliderFloat(g_demo.opacity, 0.10f, 1.0f, -1, 28, KTUI::FmtInt("Glass Opacity: ", pct, "%"));
         }
         g_demo.ui.ProgressBar(g_demo.opacity, -1, 18, KTUI::Color(0, 0, 0, 0), "Synchronized Progress");
     }
@@ -204,9 +205,9 @@ void RenderListsAndNotesTab() {
 
             for (int i = 0; i < taskCount; ++i) {
                 auto scopeId = g_demo.ui.ID(i);
-                TaskItem& item = *(g_demo.tasks.begin() + i);
+                TaskItem& item = g_demo.tasks[static_cast<size_t>(i)];
 
-                std::string statusTag = item.done ? "(Done)" : ("(" + item.tag + ")");
+                std::string statusTag = item.done ? "(Done)" : KTUI::JoinStr("(", item.tag, ")");
                 if (g_demo.ui.SelectableRow(item.title, statusTag, g_demo.selectedTask == i, 44)) {
                     g_demo.selectedTask = i;
                 }
@@ -247,14 +248,14 @@ void RenderAboutTab() {
     if (auto p = g_demo.ui.Panel("KiraThorneUI Android")) {
         g_demo.ui.KeyValue("Backend", "OpenGL ES 3.0 + NanoVG");
         g_demo.ui.KeyValue("Render Mode", "RENDERMODE_WHEN_DIRTY (0% Idle CPU)");
-        g_demo.ui.KeyValue("C++ Standard", "Modern C++17 (Zero C-Arrays)");
+        g_demo.ui.KeyValue("C++ Standard", "Modern C++20 (Zero-Alloc Command Arena)");
 
         g_demo.ui.Spacing(4);
-        g_demo.ui.TextWrapped("Biblioteca C++17 header-only com quebra automatica em cache (WrapTextCached), "
+        g_demo.ui.TextWrapped("Biblioteca C++20 modular header-only com quebra automatica em cache (WrapTextCached), "
                          "controles responsivos ao toque e renderizacao OpenGL ES 3.0 + NanoVG.",
                          g_demo.ui.style.textDim);
         g_demo.ui.Spacing(6);
-        g_demo.ui.Badge("Header-Only • Touch Ready", g_demo.ui.style.success);
+        g_demo.ui.Badge("Header-Only • C++20 • Touch Ready", g_demo.ui.style.success);
         g_demo.ui.Spacing(8);
 
         if (g_demo.ui.Button("Open Modal Dialog", -1, 40)) {
@@ -270,8 +271,8 @@ void RenderDemoUI() {
     g_demo.ui.SameLine();
     if (g_demo.ui.Combo("theme_selector", g_demo.themeIndex, g_demo.themeNames, 175)) {
         g_demo.ui.ApplyTheme(static_cast<KTUI::Theme>(g_demo.themeIndex));
-        const auto& themeName = *(g_demo.themeNames.begin() + g_demo.themeIndex);
-        g_demo.ui.Toast("Theme: " + themeName);
+        const auto& themeName = g_demo.themeNames[static_cast<size_t>(g_demo.themeIndex)];
+        g_demo.ui.Toast(KTUI::JoinStr("Theme: ", themeName));
     }
 
     const bool isLandscape = g_demo.ui.GetClientWidth() > g_demo.ui.GetClientHeight();
@@ -280,7 +281,7 @@ void RenderDemoUI() {
     } else {
         g_demo.ui.SameLineWrap(125);
     }
-    g_demo.ui.Badge("C++17 • GLES3", g_demo.ui.style.accent);
+    g_demo.ui.Badge("C++20 • GLES3", g_demo.ui.style.accent);
 
     g_demo.ui.Spacing(isLandscape ? 12 : 6);
     g_demo.ui.TabBar(g_demo.currentTab, {"Controls", "Lists & Notes", "About & Modal"});
@@ -327,7 +328,7 @@ Java_com_kirathorneui_demo_MainActivity_nativeInit(JNIEnv* env, jobject thiz, jf
 
     g_demo.vg = nvgCreateGLES3(NVG_ANTIALIAS | NVG_STENCIL_STROKES);
     g_demo.ui.InitGLES3(g_demo.vg, density);
-    g_demo.ui.LoadIconFontFromMemory(KTUI::kIconFontTTF.data(), static_cast<int>(KTUI::kIconFontTTF.size()));
+    g_demo.ui.LoadIconFontFromMemory(std::span<const uint8_t>(KTUI::kIconFontTTF));
     g_demo.ui.ApplyTheme(KTUI::Theme::SilverFang);
 
     g_demo.ui.onRequestRedraw = OnRequestRedrawJNI;
@@ -381,6 +382,11 @@ Java_com_kirathorneui_demo_MainActivity_nativeKeySpecial(JNIEnv*, jobject, jint 
         case SpecialKey::Enter:     g_demo.ui.OnKeyEnter();     break;
         default: break;
     }
+}
+
+JNIEXPORT void JNICALL
+Java_com_kirathorneui_demo_MainActivity_nativeBackPressed(JNIEnv*, jobject) {
+    g_demo.ui.OnBackPressed();
 }
 
 } // extern "C"
