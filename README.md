@@ -1,9 +1,3 @@
-#### *`~Sweet Dreams (Are Made of This)`*
-
-| 🗡️ Who is Kira Thorne? — A UI Sexy Model. |
-| :--- |
-| Striking on the surface, ruthless under the hood. Strips away heavy runtimes, XML bloat, and external dependencies — leaving pure, sharp **Modern C++17** for Windows, Android, and Vulkan. |
-
 ## ✨ Features
 
 | Feature | What it does |
