@@ -1,5 +1,5 @@
 // ============================================================================
-// Worick B. UIKit — include/ktui/backend_windows_d2d.hpp
+// Worick B. UIKit — backend_windows_d2d.hpp
 // Windows Direct2D / DirectWrite + GDI Fallback & Registry Persistence (C++20)
 // ============================================================================
 #pragma once

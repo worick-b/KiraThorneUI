@@ -1,5 +1,5 @@
 // ============================================================================
-// Worick B. UIKit — include/ktui/widgets.hpp
+// Worick B. UIKit — widgets.hpp
 // Cross-Platform Immediate-Mode Widgets Speaking Only Abstract Draw Commands (C++20)
 // ============================================================================
 #pragma once

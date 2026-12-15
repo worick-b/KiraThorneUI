@@ -1,5 +1,5 @@
 // ============================================================================
-// Worick B. UIKit — include/ktui/backend_vulkan_instanced.hpp
+// Worick B. UIKit — backend_vulkan_instanced.hpp
 // Vulkan Instanced HUD Backend with UTF-8 Decoding & Scissor Batches (C++20)
 // ============================================================================
 #pragma once

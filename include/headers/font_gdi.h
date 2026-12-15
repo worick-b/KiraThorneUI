@@ -1,5 +1,5 @@
 // ============================================================================
-// Worick B. UIKit — include/ktui/font_gdi.hpp
+// Worick B. UIKit — font_gdi.hpp
 // GDI Bitmap Font Atlas Generator for Vulkan / Instanced HUD Backend (C++20)
 // ============================================================================
 #pragma once

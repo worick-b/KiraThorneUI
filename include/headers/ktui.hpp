@@ -1,5 +1,5 @@
 // ============================================================================
-// Worick B. UIKit — include/ktui/ktui.hpp
+// Worick B. UIKit — ktui.hpp
 // Strict Explicit-Macro Platform Dispatch Header (C++20)
 // ============================================================================
 #pragma once

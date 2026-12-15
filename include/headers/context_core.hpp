@@ -1,5 +1,5 @@
 // ============================================================================
-// Worick B. UIKit — include/ktui/context_core.hpp
+// Worick B. UIKit — context_core.hpp
 // Frame State, Command Arena, Unified Input, Focus Nav & Layout Core (C++20)
 // ============================================================================
 #pragma once

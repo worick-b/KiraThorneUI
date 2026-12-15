@@ -1,5 +1,5 @@
 // ============================================================================
-// Worick B. UIKit — include/ktui/types.hpp
+// Worick B. UIKit — types.hpp
 // Core Types, Geometry, Color Packing & Unified Themes (C++20)
 // ============================================================================
 #pragma once

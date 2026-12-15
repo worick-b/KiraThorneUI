@@ -1,5 +1,5 @@
 // ============================================================================
-// Worick B. UIKit — include/ktui/backend_android_nvg.hpp
+// Worick B. UIKit — backend_android_nvg.hpp
 // Android / GLES3 / NanoVG Backend with LRU 2048x2048 Glyph Atlas (C++20)
 // ============================================================================
 #pragma once
