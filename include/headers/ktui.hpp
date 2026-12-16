@@ -23,7 +23,7 @@
 #if defined(KTUI_BACKEND_VULKAN)
     #include "backend_vulkan_instanced.hpp"
     #if defined(_WIN32) && defined(KTUI_ENABLE_GDI_FONT_BUILDER)
-        #include "font_gdi.h"
+        #include "font_gdi.hpp"
     #endif
 
 #elif defined(KTUI_BACKEND_ANDROID)
