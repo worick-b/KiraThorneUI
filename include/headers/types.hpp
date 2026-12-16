@@ -307,7 +307,7 @@ struct Style {
             s.windowBg          = Color(224, 232, 244, 255);
             s.panelBg           = Color(250, 252, 255, kPanelAlpha); // Agora translúcido como os outros (160)
             s.childBg           = Color(242, 246, 252, kChildAlpha); // Vidro claro (145)
-            s.popupBg           = Color(248, 250, 253, kPopupAlpha);
+            s.popupBg           = Color(246, 250, 255, kPopupAlpha);
             s.tooltipBg         = Color(32, 38, 50, 245);
             s.modalDimBg        = Color(20, 26, 38, 120);
             s.border            = Color(172, 186, 208, 195);
@@ -378,9 +378,9 @@ struct Style {
             s.buttonRimBot      = Color(246, 208, 120, kRimBotAlpha);
             s.backdropTop       = Color(24, 27, 34, 255);            // Prata aço mais claro
             s.backdropBot       = Color(52, 58, 70, 255);            // Prata metálico visível
-            s.backdropOrb1      = Color(235, 32, 68, 140);           // Rubi intenso (brilha como o CyberPurple)
-            s.backdropOrb2      = Color(195, 22, 54, 120);           // Carmesim vivo
-            s.backdropOrb3      = Color(220, 226, 238, 75);          // Reflexo prata claro
+            s.backdropOrb1      = Color(235, 32, 68, kOrb1Alpha);           // Rubi intenso (brilha como o CyberPurple)
+            s.backdropOrb2      = Color(195, 22, 54, kOrb2Alpha);           // Carmesim vivo
+            s.backdropOrb3      = Color(220, 226, 238, kOrb3Alpha);          // Reflexo prata claro
             break;
     }
 
