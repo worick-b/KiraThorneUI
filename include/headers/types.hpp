@@ -6,14 +6,14 @@
 
 #include <algorithm>
 #include <array>
+#include <charconv>
 #include <cmath>
 #include <compare>
-#include <cstdint>
-#include <string_view>
-#include <charconv>
 #include <concepts>
+#include <cstdint>
 #include <iterator>
 #include <string>
+#include <string_view>
 
 namespace KiraThorneUI {
 
@@ -127,52 +127,52 @@ enum class Theme : uint8_t {
 
 struct Style {
     // Superfícies & Contêineres
-    Color windowBg          = Color(13, 10, 12, 255);      // Obsidian Void
-    Color panelBg           = Color(24, 18, 22, 175);      // Smoked Corset
-    Color childBg           = Color(18, 14, 17, 160);
-    Color popupBg           = Color(22, 16, 20, 248);
-    Color tooltipBg         = Color(16, 12, 15, 248);
-    Color modalDimBg        = Color(6, 4, 5, 210);
+    Color windowBg{};
+    Color panelBg{};
+    Color childBg{};
+    Color popupBg{};
+    Color tooltipBg{};
+    Color modalDimBg{};
 
     // Bordas & Tipografia
-    Color border            = Color(196, 200, 208, 145);   // Silver Fang
-    Color borderFocus       = Color(228, 232, 240, 255);   // Prata polida no foco
-    Color text              = Color(244, 244, 248, 255);   // Branco frio nítido
-    Color textDim           = Color(156, 148, 154, 255);   // Cinza-malva suave
+    Color border{};
+    Color borderFocus{};
+    Color text{};
+    Color textDim{};
 
     // Controles & Interação
-    Color frameBg           = Color(34, 24, 30, 185);
-    Color frameHover        = Color(52, 34, 42, 220);
-    Color checkMark         = Color(214, 36, 62, 255);     // Rubi luminoso
-    Color sliderGrab        = Color(184, 26, 50, 255);     // Carmesim
-    Color button            = Color(148, 18, 38, 240);     // Ruby Dragon
-    Color buttonGradEnd     = Color(74, 8, 18, 250);       // Vinho profundo
-    Color buttonHover       = Color(184, 26, 50, 255);     // Crimson Slash
-    Color buttonActive      = Color(108, 12, 26, 255);
-    Color toggleActive      = Color(156, 20, 42, 245);
-    Color toggleHover       = Color(192, 28, 54, 255);
-    Color separator         = Color(196, 200, 208, 45);
-    Color disabledBg        = Color(26, 22, 25, 150);
-    Color disabledText      = Color(102, 94, 100, 255);
-    Color scrollbarBg       = Color(20, 15, 18, 175);
-    Color scrollbarGrab     = Color(196, 200, 208, 140);
-    Color secondaryBtn      = Color(42, 32, 38, 240);
-    Color secondaryBtnHover = Color(62, 46, 55, 250);
+    Color frameBg{};
+    Color frameHover{};
+    Color checkMark{};
+    Color sliderGrab{};
+    Color button{};
+    Color buttonGradEnd{};
+    Color buttonHover{};
+    Color buttonActive{};
+    Color toggleActive{};
+    Color toggleHover{};
+    Color separator{};
+    Color disabledBg{};
+    Color disabledText{};
+    Color scrollbarBg{};
+    Color scrollbarGrab{};
+    Color secondaryBtn{};
+    Color secondaryBtnHover{};
 
     // Semântica & Destaque
     Color success           = Color(129, 199, 132, 255);
     Color warning           = Color(235, 185, 110, 255);
     Color danger            = Color(235, 75, 95, 255);
-    Color accent            = Color(196, 200, 208, 255);   // Prata metálica destaque
+    Color accent{};
 
-    // Rim metálico dos botões & Backdrop animado (SilverFang)
-    Color buttonRimTop      = Color(246, 208, 120, 145);   // Rim dourado intencional
-    Color buttonRimBot      = Color(246, 208, 120, 35);
-    Color backdropTop       = Color(12, 8, 11, 255);
-    Color backdropBot       = Color(36, 8, 16, 255);
-    Color backdropOrb1      = Color(158, 18, 42, 85);
-    Color backdropOrb2      = Color(96, 10, 26, 75);
-    Color backdropOrb3      = Color(126, 16, 36, 48);      // Rubi/vinho suave
+    // Rim metálico dos botões & Backdrop animado
+    Color buttonRimTop{};
+    Color buttonRimBot{};
+    Color backdropTop{};
+    Color backdropBot{};
+    Color backdropOrb1{};
+    Color backdropOrb2{};
+    Color backdropOrb3{};
 
     // Métricas & Comportamento
     int   windowPadding      = 16;
@@ -214,56 +214,66 @@ struct Style {
 [[nodiscard]] constexpr Style MakeThemeStyle(Theme theme, bool touchMetrics = false) noexcept {
     using enum Theme;
     Style s{};
+
+    // Transparências padronizadas para todos os temas escuros
+    constexpr uint8_t kPanelAlpha  = 160;
+    constexpr uint8_t kChildAlpha  = 145;
+    constexpr uint8_t kPopupAlpha  = 246;
+    constexpr uint8_t kOrb1Alpha   = 110;
+    constexpr uint8_t kOrb2Alpha   = 95;
+    constexpr uint8_t kOrb3Alpha   = 55;
+    constexpr uint8_t kRimTopAlpha = 145;
+    constexpr uint8_t kRimBotAlpha = 35;
+
     switch (theme) {
         case CyberPurple:
             s.windowBg          = Color(13, 15, 22, 255);
-            s.panelBg           = Color(24, 26, 38, 155);
-            s.childBg           = Color(19, 21, 31, 140);
-            s.popupBg           = Color(26, 28, 42, 245);
+            s.panelBg           = Color(24, 26, 38, kPanelAlpha);
+            s.childBg           = Color(19, 21, 31, kChildAlpha);
+            s.popupBg           = Color(26, 28, 42, kPopupAlpha);
             s.tooltipBg         = Color(20, 22, 34, 248);
-            s.modalDimBg        = Color(7, 8, 14, 195);
-            s.border            = Color(165, 125, 225, 130);
+            s.modalDimBg        = Color(7, 8, 14, 200);
+            s.border            = Color(165, 125, 225, 140);
             s.borderFocus       = Color(208, 148, 245, 255);
             s.text              = Color(244, 242, 250, 255);
             s.textDim           = Color(172, 164, 196, 255);
-            s.frameBg           = Color(32, 35, 50, 165);
-            s.frameHover        = Color(48, 52, 74, 205);
+            s.frameBg           = Color(32, 35, 50, 175);
+            s.frameHover        = Color(48, 52, 74, 215);
             s.checkMark         = Color(214, 154, 248, 255);
             s.sliderGrab        = Color(186, 104, 228, 255);
-            s.button            = Color(142, 44, 205, 235);
-            s.buttonGradEnd     = Color(86, 20, 148, 245);
-            s.buttonHover       = Color(164, 62, 224, 250);
+            s.button            = Color(142, 44, 205, 240);
+            s.buttonGradEnd     = Color(86, 20, 148, 250);
+            s.buttonHover       = Color(164, 62, 224, 255);
             s.buttonActive      = Color(102, 26, 165, 255);
-            s.toggleActive      = Color(148, 48, 210, 240);
+            s.toggleActive      = Color(148, 48, 210, 245);
             s.toggleHover       = Color(172, 68, 232, 255);
-            s.separator         = Color(186, 145, 240, 42);
+            s.separator         = Color(186, 145, 240, 45);
             s.disabledBg        = Color(26, 24, 36, 150);
             s.disabledText      = Color(112, 106, 132, 255);
-            s.scrollbarBg       = Color(20, 22, 34, 170);
+            s.scrollbarBg       = Color(20, 22, 34, 175);
             s.scrollbarGrab     = Color(176, 130, 235, 155);
             s.secondaryBtn      = Color(38, 42, 62, 240);
             s.secondaryBtnHover = Color(54, 60, 86, 250);
-            s.success           = Color(129, 199, 132, 255);
             s.warning           = Color(255, 213, 79, 255);
             s.danger            = Color(239, 110, 130, 255);
             s.accent            = Color(214, 154, 248, 255);
-            s.buttonRimTop      = Color(218, 165, 255, 140);
-            s.buttonRimBot      = Color(218, 165, 255, 32);
+            s.buttonRimTop      = Color(218, 165, 255, kRimTopAlpha);
+            s.buttonRimBot      = Color(218, 165, 255, kRimBotAlpha);
             s.backdropTop       = Color(13, 14, 22, 255);
             s.backdropBot       = Color(28, 14, 52, 255);
-            s.backdropOrb1      = Color(185, 110, 235, 85);
-            s.backdropOrb2      = Color(130, 95, 220, 75);
-            s.backdropOrb3      = Color(110, 140, 230, 50);
+            s.backdropOrb1      = Color(185, 110, 235, kOrb1Alpha);
+            s.backdropOrb2      = Color(130, 95, 220, kOrb2Alpha);
+            s.backdropOrb3      = Color(110, 140, 230, kOrb3Alpha);
             break;
 
         case VelvetRose:
             s.windowBg          = Color(28, 12, 22, 255);
-            s.panelBg           = Color(48, 20, 36, 165);
-            s.childBg           = Color(38, 16, 29, 150);
-            s.popupBg           = Color(44, 18, 34, 248);
+            s.panelBg           = Color(48, 20, 36, kPanelAlpha);
+            s.childBg           = Color(38, 16, 29, kChildAlpha);
+            s.popupBg           = Color(44, 18, 34, kPopupAlpha);
             s.tooltipBg         = Color(36, 14, 28, 248);
             s.modalDimBg        = Color(14, 5, 10, 200);
-            s.border            = Color(248, 175, 198, 170);
+            s.border            = Color(248, 175, 198, 160);
             s.borderFocus       = Color(255, 205, 220, 255);
             s.text              = Color(255, 244, 248, 255);
             s.textDim           = Color(218, 176, 194, 255);
@@ -285,15 +295,14 @@ struct Style {
             s.secondaryBtn      = Color(74, 30, 54, 240);
             s.secondaryBtnHover = Color(102, 42, 74, 250);
             s.accent            = Color(255, 182, 206, 255);
-            s.buttonRimTop      = Color(255, 195, 218, 155);
-            s.buttonRimBot      = Color(255, 195, 218, 38);
+            s.buttonRimTop      = Color(255, 195, 218, kRimTopAlpha);
+            s.buttonRimBot      = Color(255, 195, 218, kRimBotAlpha);
             s.backdropTop       = Color(32, 11, 24, 255);
             s.backdropBot       = Color(68, 22, 48, 255);
-            s.backdropOrb1      = Color(245, 115, 165, 95);
-            s.backdropOrb2      = Color(210, 75, 135, 80);
-            s.backdropOrb3      = Color(255, 195, 215, 45);
+            s.backdropOrb1      = Color(245, 115, 165, kOrb1Alpha);
+            s.backdropOrb2      = Color(210, 75, 135, kOrb2Alpha);
+            s.backdropOrb3      = Color(255, 195, 215, kOrb3Alpha);
             break;
-
         case LightGlass:
             s.windowBg          = Color(234, 238, 244, 255);
             s.panelBg           = Color(246, 248, 252, 215);
@@ -330,14 +339,51 @@ struct Style {
             s.buttonRimBot      = Color(255, 255, 255, 12);
             s.backdropTop       = Color(236, 240, 246, 255);
             s.backdropBot       = Color(224, 230, 240, 255);
-            s.backdropOrb1      = Color(165, 198, 245, 55);
-            s.backdropOrb2      = Color(185, 210, 248, 45);
+            s.backdropOrb1      = Color(165, 198, 245, 65);
+            s.backdropOrb2      = Color(185, 210, 248, 55);
             s.backdropOrb3      = Color(255, 255, 255, 85);
             break;
 
+        case SilverFang:
         default:
+            s.windowBg          = Color(16, 18, 22, 255);
+            s.panelBg           = Color(24, 27, 33, kPanelAlpha);
+            s.childBg           = Color(19, 22, 27, kChildAlpha);
+            s.popupBg           = Color(24, 26, 32, kPopupAlpha);
+            s.tooltipBg         = Color(18, 20, 25, 248);
+            s.modalDimBg        = Color(6, 7, 10, 200);
+            s.border            = Color(196, 200, 208, 145);
+            s.borderFocus       = Color(228, 232, 240, 255);
+            s.text              = Color(244, 244, 248, 255);
+            s.textDim           = Color(162, 166, 176, 255);
+            s.frameBg           = Color(32, 35, 42, 175);
+            s.frameHover        = Color(46, 50, 60, 215);
+            s.checkMark         = Color(214, 36, 62, 255);
+            s.sliderGrab        = Color(184, 26, 50, 255);
+            s.button            = Color(148, 18, 38, 240);
+            s.buttonGradEnd     = Color(74, 8, 18, 250);
+            s.buttonHover       = Color(184, 26, 50, 255);
+            s.buttonActive      = Color(108, 12, 26, 255);
+            s.toggleActive      = Color(156, 20, 42, 245);
+            s.toggleHover       = Color(192, 28, 54, 255);
+            s.separator         = Color(196, 200, 208, 45);
+            s.disabledBg        = Color(26, 28, 34, 150);
+            s.disabledText      = Color(106, 110, 120, 255);
+            s.scrollbarBg       = Color(20, 22, 28, 175);
+            s.scrollbarGrab     = Color(196, 200, 208, 145);
+            s.secondaryBtn      = Color(38, 42, 50, 240);
+            s.secondaryBtnHover = Color(54, 60, 72, 250);
+            s.accent            = Color(196, 200, 208, 255);
+            s.buttonRimTop      = Color(246, 208, 120, kRimTopAlpha);
+            s.buttonRimBot      = Color(246, 208, 120, kRimBotAlpha);
+            s.backdropTop       = Color(18, 20, 26, 255);
+            s.backdropBot       = Color(42, 46, 56, 255);
+            s.backdropOrb1      = Color(214, 36, 62, kOrb1Alpha);
+            s.backdropOrb2      = Color(158, 18, 42, kOrb2Alpha);
+            s.backdropOrb3      = Color(196, 200, 208, kOrb3Alpha);
             break;
     }
+
     if (touchMetrics) {
         s.ApplyTouchMetrics();
     }
