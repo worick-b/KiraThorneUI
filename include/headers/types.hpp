@@ -304,16 +304,16 @@ struct Style {
             s.backdropOrb3      = Color(255, 195, 215, kOrb3Alpha);
             break;
         case LightGlass:
-            s.windowBg          = Color(234, 238, 244, 255);
-            s.panelBg           = Color(246, 248, 252, 215);
-            s.childBg           = Color(238, 242, 248, 200);
-            s.popupBg           = Color(248, 250, 253, 250);
+            s.windowBg          = Color(224, 232, 244, 255);
+            s.panelBg           = Color(250, 252, 255, kPanelAlpha); // Agora translúcido como os outros (160)
+            s.childBg           = Color(242, 246, 252, kChildAlpha); // Vidro claro (145)
+            s.popupBg           = Color(248, 250, 253, kPopupAlpha);
             s.tooltipBg         = Color(32, 38, 50, 245);
             s.modalDimBg        = Color(20, 26, 38, 120);
-            s.border            = Color(186, 196, 212, 185);
+            s.border            = Color(172, 186, 208, 195);
             s.borderFocus       = Color(45, 110, 215, 255);
-            s.text              = Color(28, 34, 46, 255);
-            s.textDim           = Color(96, 108, 128, 255);
+            s.text              = Color(24, 30, 42, 255);
+            s.textDim           = Color(88, 100, 122, 255);
             s.frameBg           = Color(224, 230, 240, 210);
             s.frameHover        = Color(212, 220, 234, 235);
             s.checkMark         = Color(45, 110, 215, 255);
@@ -335,20 +335,20 @@ struct Style {
             s.warning           = Color(190, 118, 12, 255);
             s.danger            = Color(204, 52, 58, 255);
             s.accent            = Color(38, 102, 204, 255);
-            s.buttonRimTop      = Color(255, 255, 255, 75);
-            s.buttonRimBot      = Color(255, 255, 255, 12);
-            s.backdropTop       = Color(236, 240, 246, 255);
-            s.backdropBot       = Color(224, 230, 240, 255);
-            s.backdropOrb1      = Color(165, 198, 245, 65);
-            s.backdropOrb2      = Color(185, 210, 248, 55);
-            s.backdropOrb3      = Color(255, 255, 255, 85);
+            s.buttonRimTop      = Color(255, 255, 255, 110);
+            s.buttonRimBot      = Color(255, 255, 255, 25);
+            s.backdropTop       = Color(216, 226, 242, 255);         // Azul gelo suave (topo)
+            s.backdropBot       = Color(194, 210, 236, 255);         // Azul vidro mais profundo (base)
+            s.backdropOrb1      = Color(90, 155, 245, kOrb1Alpha);   // Orb azul safira vivo
+            s.backdropOrb2      = Color(135, 125, 240, kOrb2Alpha);  // Orb lavanda/anil
+            s.backdropOrb3      = Color(75, 195, 235, kOrb3Alpha);   // Orb ciano cristalino
             break;
 
         case SilverFang:
         default:
-            s.windowBg          = Color(16, 18, 22, 255);
-            s.panelBg           = Color(24, 27, 33, kPanelAlpha);
-            s.childBg           = Color(19, 22, 27, kChildAlpha);
+            s.windowBg          = Color(18, 20, 25, 255);
+            s.panelBg           = Color(26, 29, 36, kPanelAlpha);
+            s.childBg           = Color(20, 23, 29, kChildAlpha);
             s.popupBg           = Color(24, 26, 32, kPopupAlpha);
             s.tooltipBg         = Color(18, 20, 25, 248);
             s.modalDimBg        = Color(6, 7, 10, 200);
@@ -376,11 +376,11 @@ struct Style {
             s.accent            = Color(196, 200, 208, 255);
             s.buttonRimTop      = Color(246, 208, 120, kRimTopAlpha);
             s.buttonRimBot      = Color(246, 208, 120, kRimBotAlpha);
-            s.backdropTop       = Color(18, 20, 26, 255);
-            s.backdropBot       = Color(42, 46, 56, 255);
-            s.backdropOrb1      = Color(214, 36, 62, kOrb1Alpha);
-            s.backdropOrb2      = Color(158, 18, 42, kOrb2Alpha);
-            s.backdropOrb3      = Color(196, 200, 208, kOrb3Alpha);
+            s.backdropTop       = Color(24, 27, 34, 255);            // Prata aço mais claro
+            s.backdropBot       = Color(52, 58, 70, 255);            // Prata metálico visível
+            s.backdropOrb1      = Color(235, 32, 68, 140);           // Rubi intenso (brilha como o CyberPurple)
+            s.backdropOrb2      = Color(195, 22, 54, 120);           // Carmesim vivo
+            s.backdropOrb3      = Color(220, 226, 238, 75);          // Reflexo prata claro
             break;
     }
 
