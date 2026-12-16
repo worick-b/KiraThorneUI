@@ -218,7 +218,7 @@ struct Style {
     // Transparências padronizadas para todos os temas escuros
     constexpr uint8_t kPanelAlpha  = 160;
     constexpr uint8_t kChildAlpha  = 145;
-    constexpr uint8_t kPopupAlpha  = 246;
+    constexpr uint8_t kPopupAlpha  = 200;
     constexpr uint8_t kOrb1Alpha   = 110;
     constexpr uint8_t kOrb2Alpha   = 95;
     constexpr uint8_t kOrb3Alpha   = 55;
@@ -307,7 +307,7 @@ struct Style {
             s.windowBg          = Color(224, 232, 244, 255);
             s.panelBg           = Color(250, 252, 255, kPanelAlpha); // Agora translúcido como os outros (160)
             s.childBg           = Color(242, 246, 252, kChildAlpha); // Vidro claro (145)
-            s.popupBg           = Color(246, 250, 255, kPopupAlpha);
+            s.popupBg           = Color(214, 226, 246, kPopupAlpha); // Azul-gelo vidro
             s.tooltipBg         = Color(32, 38, 50, 245);
             s.modalDimBg        = Color(20, 26, 38, 120);
             s.border            = Color(172, 186, 208, 195);
@@ -329,7 +329,7 @@ struct Style {
             s.disabledText      = Color(145, 155, 172, 255);
             s.scrollbarBg       = Color(222, 228, 238, 180);
             s.scrollbarGrab     = Color(162, 174, 194, 220);
-            s.secondaryBtn      = Color(216, 224, 236, 240);
+            s.secondaryBtn      = Color(194, 208, 232, 240);
             s.secondaryBtnHover = Color(200, 210, 226, 250);
             s.success           = Color(34, 138, 68, 255);
             s.warning           = Color(190, 118, 12, 255);
