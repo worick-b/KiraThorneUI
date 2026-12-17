@@ -13,7 +13,7 @@
 | **Frosted Glass & Backdrop** | Smoked-glass panels with specular rim-light borders over an animated ambient backdrop, crisp FPS UI. |
 | **Responsive & Virtualized** | Cached word-wrap, adaptive `ButtonRow` / `SameLineWrap`, plus `ClipList` / `EndClipList` for zero-cost scrolling over huge lists. |
 | **3D Gradients & Fluent API** | Vertical mesh gradients, chained modifiers, nestable RAII scopes (`Panel`, `Child`, `Modal`, `SideMenu`, `Disabled`, `ID`). |
-| **Zero-Copy HUD Overlays** | Embeds directly into (DX11, Direct2D, Vulkan, Android OpenGL ES. |
+| **Zero-Copy HUD Overlays** | Embeds directly into `Android OpenGL ES`, `Vulkan`. |
 | **Themes & Persistence** | One-line switching (`SilverFang`, `CyberPurple`, `VelvetRose`, `LightGlass`). |
 | **[`Lucide`](https://github.com/lucide-icons/lucide) Icons** | PUA Unicode and zero-dependency GDI `R8` font atlas generation. |
 | **It's** | `A personal project, don't expect a dev master blaster (12" Version)`. |
