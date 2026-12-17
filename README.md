@@ -8,13 +8,13 @@
 
 | Feature | What it does |
 | :--- | :--- |
-| **Header-Only** | *`~I've got to break free, I've fallen in love`* — drop `include` folder in, define one backend macro (`KTUI_BACKEND_*`), and compile with zero external dependencies. |
+| **Header-Only** | *`~I've got to break free, I've fallen in love`* — drop `include` folder in, define one backend macro (`KTUI_BACKEND_*`). |
 | **Android GLES3 + LRU Atlas** | Hardware-accelerated **NanoVG** backend with touch inertia, on-demand VSync, and a dynamic **2048×2048 LRU glyph atlas** for CJK/emojis. |
-| **Frosted Glass & Backdrop** | Smoked-glass panels with specular rim-light borders over an animated ambient backdrop (cached at **15 FPS**, crisp **30+ FPS** UI). |
+| **Frosted Glass & Backdrop** | Smoked-glass panels with specular rim-light borders over an animated ambient backdrop, crisp FPS UI. |
 | **Responsive & Virtualized** | Cached word-wrap, adaptive `ButtonRow` / `SameLineWrap`, plus `ClipList` / `EndClipList` for zero-cost scrolling over huge lists. |
 | **3D Gradients & Fluent API** | Vertical mesh gradients, chained modifiers, nestable RAII scopes (`Panel`, `Child`, `Modal`, `SideMenu`, `Disabled`, `ID`). |
 | **Zero-Copy HUD Overlays** | Embeds directly into (DX11, Direct2D, Vulkan, Android OpenGL ES. |
-| **Themes & Persistence** | One-line switching (`SilverFang`, `CyberPurple`, `VelvetRose`, `LightGlass`) with Windows Registry or cross-platform file persistence & DWM dark title-bar sync. |
+| **Themes & Persistence** | One-line switching (`SilverFang`, `CyberPurple`, `VelvetRose`, `LightGlass`). |
 | **[`Lucide`](https://github.com/lucide-icons/lucide) Icons** | PUA Unicode and zero-dependency GDI `R8` font atlas generation. |
 | **It's** | `A personal project, don't expect a dev master blaster (12" Version)`. |
 
