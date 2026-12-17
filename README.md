@@ -31,7 +31,7 @@
 | Category | Included |
 | :--- | :--- |
 | **Layout & Containers** | `Panel` *(RAII, nestable)*, `Child` *(scroll)*, `Modal` *(RAII)*, `SideMenu` *(RAII slide drawer)*, `Disabled` *(RAII)*, `ID` / `PushID`, `Columns`, `NextColumn`, `ClipList` / `EndClipList`, `SameLine`, `SameLineRight`, `SameLineWrap`, `Separator`, `SeparatorText` |
-| **Inputs & Controls** | `Button`, `ButtonRow`, `ToggleButton`, `IconButton` *(Windows/Android)*, `ThemeSwitcherButton`, `Checkbox`, `ToggleSwitch`, `SliderFloat`, `SliderInt`, `InputText`, `InputTextMultiline`, `InputTextReadOnly`, `Combo` |
+| **Inputs & Controls** | `Button`, `ButtonRow`, `ToggleButton`, `IconButton`, `ThemeSwitcherButton`, `Checkbox`, `ToggleSwitch`, `SliderFloat`, `SliderInt`, `InputText`, `InputTextMultiline`, `InputTextReadOnly`, `Combo` |
 | **Navigation** | `TabBar`, `SegmentedControl`, `SelectableRow`, `CollapsingHeader` |
 | **Display & Feedback** | `Text`, `TextColored`, `TextTitle`, `TextSmall`, `TextWrapped`, `Badge`, `KeyValue`, `ProgressBar`, `Spinner`, `Toast`, `Tooltip` / `SetTooltip` |
 
