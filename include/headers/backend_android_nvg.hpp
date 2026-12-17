@@ -224,11 +224,6 @@ public:
         nvgEndFrame(vg);
     }
 
-    [[nodiscard]] bool WantsVsync() const noexcept {
-        return sideMenuSliding || input.draggingScroll ||
-               (activeDragId != 0) || (std::abs(scrollVelocityY) > 12.0f);
-    }
-
     bool IconButton(int customW, int customH, std::function<void(NVGcontext* vg, int x, int y, int w, int h)> onDrawIcon,
                     Color customBg = Color(0, 0, 0, 0), Color customHover = Color(0, 0, 0, 0)) {
         const uint32_t id = MakeWidgetId("iconbtn");
