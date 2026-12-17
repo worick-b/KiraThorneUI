@@ -2,14 +2,13 @@
 
 | 🗡️ Who is Kira Thorne? — A UI Sexy Model. |
 | :--- |
-| Striking on the surface, ruthless under the hood. Pure, sharp **Modern C++20** for Windows, Android, and Vulkan. |
+| Striking on the surface, ruthless under the hood. Pure, sharp **Modern C++20** for Android, and Vulkan. |
 
 ## ✨ Features
 
 | Feature | What it does |
 | :--- | :--- |
 | **Header-Only** | *`~I've got to break free, I've fallen in love`* — drop `include` folder in, define one backend macro (`KTUI_BACKEND_*`), and compile with zero external dependencies. |
-| **Hybrid Windows Backend** | Dynamically loads **Direct2D + DirectWrite** at runtime with automatic **Win32 GDI** fallback for WinPE, Safe Mode, and legacy drivers. |
 | **Android GLES3 + LRU Atlas** | Hardware-accelerated **NanoVG** backend with touch inertia, on-demand VSync, and a dynamic **2048×2048 LRU glyph atlas** for CJK/emojis. |
 | **Frosted Glass & Backdrop** | Smoked-glass panels with specular rim-light borders over an animated ambient backdrop (cached at **15 FPS**, crisp **30+ FPS** UI). |
 | **Responsive & Virtualized** | Cached word-wrap, adaptive `ButtonRow` / `SameLineWrap`, plus `ClipList` / `EndClipList` for zero-cost scrolling over huge lists. |
@@ -24,7 +23,6 @@
 | Platform / Module | Header & Macro | Rendering / Role | Highlights |
 | :--- | :--- | :--- | :--- |
 | **Dispatcher & Core** | `ktui.hpp` + `types.hpp`<br>`context_core.hpp` + `widgets.hpp` | Platform Dispatch & Abstract `DrawCmd` Arena | Enforces C++20, single-arena string allocation per frame, FNV-1a IDs, and `KTUI_CORE_ONLY` headless mode. |
-| **Windows** | `backend_windows_d2d.hpp`<br>*(Define `KTUI_BACKEND_WINDOWS`)* | Direct2D + DirectWrite *(Win32 GDI Fallback)* | Runtime `LoadLibraryW` loading, cached text/backdrop, file drag-and-drop, Registry settings, and `IDXGISwapChain1` hooks. |
 | **Android** | `backend_android_nvg.hpp`<br>*(Define `KTUI_BACKEND_ANDROID`)* | OpenGL ES 3.0 + NanoVG | Touch metrics (`ApplyTouchMetrics`), inertial scrolling, safe-area insets, memory icon fonts, and 2048×2048 LRU glyph atlas. |
 | **Vulkan** | `backend_vulkan_instanced.hpp`<br>*(Define `KTUI_BACKEND_VULKAN`)* | 64-byte Instanced Quads (`UIInstance`) | Zero-overhead overlay draw-list grouped into `ScissorBatch` ranges + optional `font_gdi.hpp` (`KTUI_ENABLE_GDI_FONT_BUILDER`). |
 
@@ -40,36 +38,6 @@
 ## 🚀 Quick Start
 
 <details open>
-<summary><b>Windows — Single-Command MinGW Build (D2D + GDI Fallback)</b></summary>
-
-```cpp
-#define KTUI_BACKEND_WINDOWS
-#include "ktui.hpp"
-
-int main() {
-    KTUI::Context ui;
-    ui.EnableThemePersistence(L"KiraThorneUI_Demo");
-    if (!ui.Create("KiraThorneUI App", 640, 560)) return 1;
-
-    ui.Run([](KTUI::Context& ctx) {
-        if (auto p = ctx.Panel("Hello KiraThorneUI")) {
-            ctx.TextWrapped("Runs on Direct2D + DirectWrite automatically, with seamless GDI fallback!");
-            if (ctx.Button("Switch Theme")) {
-                ctx.CycleTheme();
-                ctx.Toast("Theme switched!");
-            }
-        }
-    });
-    return 0;
-}
-```
-
-```bash
-g++ -Os -std=c++20 -Iinclude KiraThorneUI_Demo.cpp -o KiraThorneUI_Demo.exe -lgdi32 -lmsimg32 -ldwmapi -lshell32 -ladvapi32 -lcomctl32 -mwindows -static -s
-```
-</details>
-
-<details>
 <summary><b>Android — OpenGL ES 3.0 + NanoVG</b></summary>
 
 ```cpp
@@ -92,7 +60,7 @@ ui.EndHUDFrame();
 ```
 </details>
 
-<details>
+<details open>
 <summary><b>Vulkan — Instanced HUD Overlay</b></summary>
 
 ```cpp
@@ -115,7 +83,6 @@ const auto& batches   = ui.GetScissorBatches();
 
 ## 🗺️ Roadmap
 - [x] Header-only C++20 modular split (`types`, `context_core`, `widgets`, and strict `KTUI_BACKEND_*` dispatch)
-- [x] Windows Hybrid Direct2D + DirectWrite backend with Win32 GDI fallback & 15 FPS cached backdrop
 - [x] Fluent API, cached word-wrap, responsive layouts, RAII scopes & 30+ core widgets
 - [x] Zero-copy DXGI SwapChain & D2D HUD overlay mode
 - [x] Android backend (OpenGL ES 3.0 + NanoVG) with 2048×2048 LRU glyph atlas & touch inertia
