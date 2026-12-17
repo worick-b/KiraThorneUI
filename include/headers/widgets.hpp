@@ -156,8 +156,7 @@ public:
     }
 
     Derived& KeyValue(std::string_view keyUtf8, std::string_view valUtf8, Color valColor = Color(0, 0, 0, 0)) {
-        std::string dispKey(StripIdSuffix(keyUtf8));
-        dispKey.append(": ");
+        const std::string dispKey      = JoinStr(StripIdSuffix(keyUtf8), ": ");
         const std::string_view dispVal = StripIdSuffix(valUtf8);
         const int lineH    = S(style.touchMode ? 22 : 20);
         const int innerGap = S(2);
@@ -214,9 +213,7 @@ public:
 
     bool InputText(std::string_view idStr, std::string& bufferUtf8, std::string_view placeholderUtf8 = "",
                    int customWidth = -1, bool isPassword = false) {
-        std::string key = "inp_";
-        key.append(idStr);
-        const uint32_t id   = HashString(key);
+        const uint32_t id   = HashPrefixed("inp_", idStr);
         const int availW    = GetAvailWidth();
         const int w         = (customWidth < 0) ? availW : std::min(S(customWidth), availW);
         const int h         = S(style.controlHeight);
@@ -344,9 +341,7 @@ public:
 
     bool InputTextMultiline(std::string_view idStr, std::string& bufferUtf8, int customWidth = -1,
                             int customHeight = 140, bool readOnly = false) {
-        std::string key = "ml_";
-        key.append(idStr);
-        const uint32_t id   = HashString(key);
+        const uint32_t id   = HashPrefixed("ml_", idStr);
         const int availW    = GetAvailWidth();
         const int w         = (customWidth < 0) ? availW : std::min(S(customWidth), availW);
         const int botSafe   = S(style.windowPadding) + safeAreaBottom;
@@ -425,7 +420,8 @@ public:
         const int scrollBarSpace = S(10);
         const int innerW         = std::max(S(24), w - pad * 2 - scrollBarSpace);
         const int innerLogicalW  = (dpiScale > 0.0f) ? static_cast<int>(innerW / dpiScale) : innerW;
-        const auto& lines        = WrapTextCached(bufferUtf8, innerLogicalW, false, 1.0f);
+
+        const auto& lines = WrapTextCached(bufferUtf8, innerLogicalW, false, 1.0f);
 
         const int lineH         = S(style.touchMode ? 22 : 20);
         const int totalContentH = static_cast<int>(lines.size()) * lineH + pad * 2;
@@ -484,9 +480,7 @@ public:
     // --- CONTROLES DE AÇÃO & ALTERNÂNCIA ---
 
     bool Checkbox(std::string_view labelUtf8, bool& value) {
-        std::string tag = "chk_";
-        tag.append(labelUtf8);
-        const uint32_t id = MakeWidgetId(tag);
+        const uint32_t id = MakeWidgetId("chk");
         const std::string_view disp = StripIdSuffix(labelUtf8);
         const int boxSz    = S(style.touchMode ? 22 : 18);
         const int h        = S(style.touchMode ? 30 : 24);
@@ -522,9 +516,7 @@ public:
     }
 
     bool ToggleSwitch(std::string_view labelUtf8, bool& value) {
-        std::string tag = "tgl_";
-        tag.append(labelUtf8);
-        const uint32_t id = MakeWidgetId(tag);
+        const uint32_t id = MakeWidgetId("tgl");
         const std::string_view disp = StripIdSuffix(labelUtf8);
         const int swW      = S(style.touchMode ? 44 : 38);
         const int swH      = S(style.touchMode ? 24 : 20);
@@ -570,9 +562,7 @@ public:
 
     bool Button(std::string_view labelUtf8, int customW = 0, int customH = 0,
                 Color customBg = Color(0, 0, 0, 0), Color customHover = Color(0, 0, 0, 0)) {
-        std::string tag = "btn_";
-        tag.append(labelUtf8);
-        const uint32_t id = MakeWidgetId(tag);
+        const uint32_t id = MakeWidgetId("btn");
         const std::string_view disp = StripIdSuffix(labelUtf8);
         const int availW = GetAvailWidth();
         int w = (customW > 0) ? std::min(S(customW), availW)
@@ -672,7 +662,7 @@ public:
         bool changed      = false;
 
         for (int i = 0; i < count; ++i) {
-            const uint32_t id           = MakeWidgetId("tab_" + std::to_string(i));
+            const uint32_t id           = MakeWidgetId("tab");
             const auto& rawLabel        = *std::next(labels.begin(), static_cast<ptrdiff_t>(i));
             const std::string_view disp = StripIdSuffix(rawLabel);
             const int tx                = x + i * (tabW + spacing);
@@ -727,7 +717,7 @@ public:
         EmitRoundRectCmd(x, y, totalW, h, S(style.rounding), style.frameBg, style.border);
 
         for (int i = 0; i < count; ++i) {
-            const uint32_t id           = MakeWidgetId("seg_" + std::to_string(i));
+            const uint32_t id           = MakeWidgetId("seg");
             const auto& rawOpt          = *std::next(options.begin(), static_cast<ptrdiff_t>(i));
             const std::string_view disp = StripIdSuffix(rawOpt);
             const int sx                = x + i * segW;
@@ -776,9 +766,7 @@ public:
     }
 
     bool SelectableRow(std::string_view titleUtf8, std::string_view subtitleUtf8 = "", bool selected = false, int customHeight = 0) {
-        std::string tag = "row_";
-        tag.append(titleUtf8);
-        const uint32_t id = MakeWidgetId(tag);
+        const uint32_t id = MakeWidgetId("row");
         const std::string_view dispTitle = StripIdSuffix(titleUtf8);
         const std::string_view dispSub   = StripIdSuffix(subtitleUtf8);
         const int w = GetAvailWidth();
@@ -815,9 +803,7 @@ public:
     }
 
     bool CollapsingHeader(std::string_view labelUtf8, bool defaultOpen = false) {
-        std::string key = "hdr_";
-        key.append(labelUtf8);
-        const uint32_t id = HashString(key);
+        const uint32_t id = HashPrefixed("hdr_", labelUtf8);
         auto it = collapsingStateMap.find(id);
         if (it == collapsingStateMap.end()) {
             it = collapsingStateMap.emplace(id, defaultOpen).first;
@@ -856,9 +842,7 @@ public:
     // --- COMBO (COM ALTURA MÁXIMA E SCROLL INTERNO) & SLIDERS ---
 
     bool Combo(std::string_view idStr, int& currentIndex, std::span<const std::string> items, int customWidth = -1) {
-        std::string key = "cmb_";
-        key.append(idStr);
-        const uint32_t id   = HashString(key);
+        const uint32_t id   = HashPrefixed("cmb_", idStr);
         const int availW    = GetAvailWidth();
         const int w         = (customWidth < 0) ? availW : std::min(S(customWidth), availW);
         const int h         = S(style.controlHeight);
