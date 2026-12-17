@@ -7,8 +7,10 @@
 #include "types.hpp"
 
 #include <algorithm>
+#include <array>
 #include <charconv>
 #include <chrono>
+#include <cmath>
 #include <fstream>
 #include <functional>
 #include <ranges>
@@ -188,7 +190,7 @@ public:
     [[nodiscard]] virtual std::string GetClipboardUtf8() const { return ""; }
     virtual void SetClipboardUtf8(std::string_view) const {}
 
-    // --- PERSISTÊNCIA CHAVE=VALOR (COMPATÍVEL COM ANDROID E DESKTOP) ---
+    // --- PERSISTÊNCIA CHAVE=VALOR ---
 
     bool LoadConfig(const std::string& filePath) {
         std::ifstream in(filePath);
@@ -235,7 +237,7 @@ public:
         SaveSetting(key, val);
     }
 
-    // --- TEMAS & CONTROLE DE FRAME ---
+    // --- TEMAS & CONTROLE DE 3 MARCHAS DE FPS / VSYNC ---
 
     void ApplyTheme(Theme theme) {
         const bool keepTouch = style.touchMode;
@@ -263,22 +265,31 @@ public:
     void RequestRedraw(bool force = false) {
         if (!onRequestRedraw) return;
         const uint64_t now        = NowMs();
-        const uint64_t intervalMs = (style.animFps > 0) ? (1000ULL / static_cast<uint64_t>(style.animFps)) : 33ULL;
+        const uint32_t delayMs    = GetNextFrameDelayMs();
+        const uint64_t intervalMs = (delayMs > 0u) ? static_cast<uint64_t>(delayMs) : 16ULL;
         if (force || (now - lastRedrawRequestMs >= intervalMs)) {
             lastRedrawRequestMs = now;
             onRequestRedraw();
         }
     }
 
+    [[nodiscard]] bool WantsVsync() const noexcept {
+        return sideMenuSliding || input.draggingScroll ||
+               (activeDragId != 0u) || (std::abs(scrollVelocityY) > 12.0f);
+    }
+
     [[nodiscard]] bool HasActiveAnimations() const noexcept {
-        return hasActiveAnimations || hasBackdropAnimation;
+        return hasActiveAnimations || WantsVsync() || (style.enableBackdropAnim && hasBackdropAnimation);
     }
 
     [[nodiscard]] uint32_t GetNextFrameDelayMs() const noexcept {
+        if (WantsVsync()) {
+            return 16u;
+        }
         if (hasActiveAnimations) {
             return (style.animFps > 0) ? std::max(10u, 1000u / static_cast<uint32_t>(style.animFps)) : 33u;
         }
-        if (hasBackdropAnimation) {
+        if (style.enableBackdropAnim && hasBackdropAnimation) {
             return (style.backdropFps > 0) ? std::max(16u, 1000u / static_cast<uint32_t>(style.backdropFps)) : 66u;
         }
         return 0u;
@@ -648,9 +659,7 @@ public:
     }
 
     void BeginChild(std::string_view idStr, int customW = -1, int customH = 200, bool border = true) {
-        std::string key = "child_";
-        key.append(idStr);
-        const uint32_t id = HashString(key);
+        const uint32_t id = HashPrefixed("child_", idStr);
         const int w       = (customW < 0) ? GetAvailWidth() : S(customW);
         const int botSafe = S(style.windowPadding) + safeAreaBottom;
         const int h       = (customH <= 0) ? std::max(S(60), clientH - cursorY - botSafe) : S(customH);
@@ -725,7 +734,7 @@ public:
             const float scrollRatio  = scrollY / static_cast<float>(maxScroll);
             int grabY                = barY + static_cast<int>(std::round((barH - grabH) * scrollRatio));
 
-            const uint32_t sbId  = HashString("sb_" + std::to_string(cs.id));
+            const uint32_t sbId  = HashPrefixed("sb_", std::to_string(cs.id));
             const bool sbHovered = RegisterInteractive(barX - S(4), barY, barW + S(8), barH, false);
             if (sbHovered && input.pointerClicked) {
                 activeDragId     = sbId;
@@ -809,9 +818,7 @@ public:
     }
 
     bool BeginSideMenu(std::string_view id, bool& isOpen, int customW = 285) {
-        std::string key = "drawer_";
-        key.append(id);
-        const uint32_t animId = HashString(key);
+        const uint32_t animId = HashPrefixed("drawer_", id);
         const float slideT    = Animate(animId, 0, isOpen ? 1.0f : 0.0f, 18.0f);
 
         if (slideT > 0.01f && slideT < 0.99f) {
@@ -1269,12 +1276,29 @@ protected:
         return (h == 0u) ? 1u : h;
     }
 
-    [[nodiscard]] uint32_t MakeWidgetId(std::string_view tag) {
+    [[nodiscard]] uint32_t HashPrefixed(std::string_view prefix, std::string_view label) const noexcept {
+        uint32_t h = idStack.empty() ? 2166136261u : idStack.back();
+        for (const unsigned char c : prefix) {
+            h ^= static_cast<uint32_t>(c);
+            h *= 16777619u;
+        }
+        for (const unsigned char c : label) {
+            h ^= static_cast<uint32_t>(c);
+            h *= 16777619u;
+        }
+        return (h == 0u) ? 1u : h;
+    }
+
+    [[nodiscard]] uint32_t MakeWidgetId(std::string_view tag) noexcept {
         const uint32_t idx = ++widgetCounter;
-        std::string combined(tag);
-        combined.push_back('_');
-        combined.append(std::to_string(idx));
-        return HashString(combined);
+        uint32_t h = idStack.empty() ? 2166136261u : idStack.back();
+        for (const unsigned char c : tag) {
+            h ^= static_cast<uint32_t>(c);
+            h *= 16777619u;
+        }
+        h ^= idx;
+        h *= 16777619u;
+        return (h == 0u) ? 1u : h;
     }
 
     [[nodiscard]] static constexpr uint64_t MakeAnimChannel(uint32_t widgetId, uint32_t subChannel) noexcept {
